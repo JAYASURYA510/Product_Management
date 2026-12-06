@@ -1,0 +1,24 @@
+@ApiHost = http://localhost:5050
+
+### Login with seeded demo user
+POST {{ApiHost}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "demo",
+  "password": "Demo@123"
+}
+
+### Register a new user
+POST {{ApiHost}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "newuser",
+  "password": "Password@123",
+  "email": "newuser@example.com"
+}
+
+### Get current authenticated user (replace <token> with accessToken from login)
+GET {{ApiHost}}/api/auth/me
+Authorization: Bearer <token>

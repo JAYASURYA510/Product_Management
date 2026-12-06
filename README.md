@@ -1,59 +1,43 @@
 # ProductMangement
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.22.
+Full-stack application with separate `frontend/` (Angular 21) and `backend/` (.NET 9 Web API with JWT authentication) folders.
 
-## Development server
+## Project Structure
 
-To start a local development server, run:
+- `frontend/` — Angular 21 application (login UI, `AuthService`, JWT `authInterceptor`, and `/api` dev proxy).
+- `backend/` — .NET 9 solution (`ProductMangement.sln`) containing:
+  - `ProductMangement.Api/` — ASP.NET Core Web API with JWT Bearer authentication, EF Core SQLite, and `/api/auth/*` endpoints.
+  - `ProductMangement.Api.Tests/` — xUnit integration tests using `WebApplicationFactory`.
 
-```bash
-ng serve
+## Backend (.NET 9 API)
+
+Run the API from `backend/ProductMangement.Api`:
+
+```powershell
+cd backend/ProductMangement.Api
+dotnet run
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+The API listens on `http://localhost:5050` (and `https://localhost:7144`) in Development.
 
-## Code scaffolding
+### Auth Endpoints
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- `POST /api/auth/login` — Authenticates username/password and returns a JWT `accessToken` and user profile.
+- `POST /api/auth/register` — Registers a new user and returns a JWT `accessToken`.
+- `GET /api/auth/me` — Requires `Authorization: Bearer <token>` and returns the authenticated user profile.
 
-```bash
-ng generate component component-name
+### Seeded Development Accounts
+
+- `admin` / `Admin@123` (Role: `Admin`)
+- `demo` / `Demo@123` (Role: `User`)
+
+## Frontend (Angular 21)
+
+Run the Angular dev server from `frontend`:
+
+```powershell
+cd frontend
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The app runs on `http://localhost:4200` and proxies `/api/*` requests to `http://localhost:5050` via `frontend/proxy.conf.json`.

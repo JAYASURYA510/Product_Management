@@ -1,0 +1,117 @@
+<main class="users-page">
+  <section class="users-card" aria-labelledby="users-heading">
+    <header class="users-header">
+      <div class="users-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="lotus-icon" viewBox="0 0 80 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 6C34.5 14.5 33.5 24.5 40 35C46.5 24.5 45.5 14.5 40 6Z" fill="currentColor" />
+            <path d="M27.5 11.5C26.5 20.5 30 29.5 38 35.5C35.5 25 33.5 17 27.5 11.5Z" fill="currentColor" />
+            <path d="M52.5 11.5C46.5 17 44.5 25 42 35.5C50 29.5 53.5 20.5 52.5 11.5Z" fill="currentColor" />
+            <path d="M16.5 21C19 29.5 26 35.5 36 37.5C30 30.5 24.5 24 16.5 21Z" fill="currentColor" />
+            <path d="M63.5 21C55.5 24 50 30.5 44 37.5C54 35.5 61 29.5 63.5 21Z" fill="currentColor" />
+            <path d="M11 32.5C16.5 39 24.5 41.5 34.5 40C27 36.5 20 33.5 11 32.5Z" fill="currentColor" />
+            <path d="M69 32.5C60 33.5 53 36.5 45.5 40C55.5 41.5 63.5 39 69 32.5Z" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="users-heading" class="users-title">Users</h1>
+          <p class="users-subtitle">ProductMangement directory</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        @if (currentUser(); as user) {
+          <span class="session-pill">
+            {{ user.username }} &middot; {{ user.role }}
+          </span>
+        }
+        <button type="button" class="signout-btn" (click)="signOut()">Sign out</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="search-pill">
+        <span class="search-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </span>
+        <label class="sr-only" for="users-search">Search users</label>
+        <input
+          id="users-search"
+          type="search"
+          placeholder="Search by username, e-mail, or role"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+        />
+      </div>
+
+      <button type="button" class="refresh-btn" (click)="loadUsers()" [disabled]="isLoading()">
+        {{ isLoading() ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
+
+    @if (errorMessage(); as err) {
+      <div class="state-box state-box--error" role="alert">
+        <p>{{ err }}</p>
+        <button type="button" class="retry-btn" (click)="loadUsers()">Try again</button>
+      </div>
+    } @else if (isLoading() && users().length === 0) {
+      <div class="state-box" role="status" aria-live="polite">
+        <p>Loading users...</p>
+      </div>
+    } @else if (filteredUsers().length === 0) {
+      <div class="state-box" role="status">
+        <p>No users match "{{ searchQuery() }}".</p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th scope="col">User</th>
+              <th scope="col">E-mail</th>
+              <th scope="col">Role</th>
+              <th scope="col">Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of filteredUsers(); track user.id) {
+              <tr>
+                <td>
+                  <div class="user-cell">
+                    <span class="avatar" aria-hidden="true">
+                      {{ user.username.charAt(0).toUpperCase() }}
+                    </span>
+                    <span class="username">{{ user.username }}</span>
+                    @if (currentUser()?.username === user.username) {
+                      <span class="you-tag">You</span>
+                    }
+                  </div>
+                </td>
+                <td class="muted">{{ user.email || '—' }}</td>
+                <td>
+                  <span
+                    class="role-badge"
+                    [class.role-badge--admin]="user.role === 'Admin'"
+                  >
+                    {{ user.role }}
+                  </span>
+                </td>
+                <td class="muted">{{ user.createdAtUtc | date: 'mediumDate' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>
