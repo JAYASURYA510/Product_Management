@@ -6,6 +6,11 @@ frontend/node_modules/
 frontend/.angular/
 frontend/coverage/
 npm-debug.log*
+.cache/
+
+# dependencies
+
+
 
 # Backend (.NET 9)
 backend/**/bin/
@@ -26,3 +31,13 @@ backend/**/*.db-wal
 !.vscode/mcp.json
 .DS_Store
 Thumbs.db
+
+# Ignore image files
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.bmp
+*.svg
+*.ico
