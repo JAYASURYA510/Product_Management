@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -167,5 +168,60 @@ public sealed class AuthEndpointsTests : IAsyncLifetime
         Assert.NotNull(users);
         Assert.Contains(users, u => u.Username == "admin" && u.Role == "Admin");
         Assert.Contains(users, u => u.Username == "demo" && u.Role == "User");
+    }
+
+    [Fact]
+    public async Task OpenApi_InDevelopment_IncludesBearerSecuritySchemeAndPaths()
+    {
+        var response = await _client.GetAsync("/openapi/v1.json");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var root = doc.RootElement;
+
+        var paths = root.GetProperty("paths");
+        var pathKeys = paths.EnumerateObject().Select(p => p.Name).ToList();
+        Assert.Contains(pathKeys, p => string.Equals(p, "/api/auth/login", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(pathKeys, p => string.Equals(p, "/api/auth/register", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(pathKeys, p => string.Equals(p, "/api/auth/me", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(pathKeys, p => string.Equals(p, "/api/users", StringComparison.OrdinalIgnoreCase));
+
+        var bearerScheme = root
+            .GetProperty("components")
+            .GetProperty("securitySchemes")
+            .GetProperty("Bearer");
+        Assert.Equal("http", bearerScheme.GetProperty("type").GetString());
+        Assert.Equal("bearer", bearerScheme.GetProperty("scheme").GetString());
+
+        var mePath = paths.EnumerateObject()
+            .First(p => string.Equals(p.Name, "/api/auth/me", StringComparison.OrdinalIgnoreCase))
+            .Value;
+        Assert.True(mePath.GetProperty("get").TryGetProperty("security", out _));
+
+        var loginPath = paths.EnumerateObject()
+            .First(p => string.Equals(p.Name, "/api/auth/login", StringComparison.OrdinalIgnoreCase))
+            .Value;
+        Assert.False(loginPath.GetProperty("post").TryGetProperty("security", out _));
+    }
+
+    [Fact]
+    public async Task SwaggerUi_InDevelopment_ReturnsSwaggerHtmlAndConfig()
+    {
+        var htmlResponse = await _client.GetAsync("/swagger/index.html");
+
+        Assert.Equal(HttpStatusCode.OK, htmlResponse.StatusCode);
+        Assert.Equal("text/html", htmlResponse.Content.Headers.ContentType?.MediaType);
+
+        var html = await htmlResponse.Content.ReadAsStringAsync();
+        Assert.Contains("ProductMangement API - Swagger UI", html);
+        Assert.Contains("swagger-ui", html);
+
+        var indexJsResponse = await _client.GetAsync("/swagger/index.js");
+
+        Assert.Equal(HttpStatusCode.OK, indexJsResponse.StatusCode);
+        var indexJs = await indexJsResponse.Content.ReadAsStringAsync();
+        Assert.Contains("/openapi/v1.json", indexJs);
+        Assert.Contains("persistAuthorization", indexJs);
     }
 }
