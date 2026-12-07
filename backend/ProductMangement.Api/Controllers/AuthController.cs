@@ -1,11 +1,9 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using ProductMangement.Api.Contracts;
-using ProductMangement.Api.Data;
+using ProductMangement.Api.IRepository;
 using ProductMangement.Api.Models;
 using ProductMangement.Api.Services;
 
@@ -14,8 +12,7 @@ namespace ProductMangement.Api.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 public sealed class AuthController(
-    AppDbContext dbContext,
-    IPasswordHasher<AppUser> passwordHasher,
+    IUserRepositroy userRepository,
     IJwtTokenService jwtTokenService) : ControllerBase
 {
     [HttpPost("login")]
@@ -24,25 +21,15 @@ public sealed class AuthController(
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
     {
-        var normalizedUsername = request.Username.Trim().ToUpperInvariant();
-        var user = await dbContext.Users
-            .FirstOrDefaultAsync(u => u.UsernameNormalized == normalizedUsername, cancellationToken);
+        var user = await userRepository.ValidateCredentialsAsync(
+            request.Username,
+            request.Password,
+            cancellationToken
+        );
 
         if (user is null)
         {
             return Unauthorized(new { message = "Invalid username or password." });
-        }
-
-        var verifyResult = passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
-        if (verifyResult == PasswordVerificationResult.Failed)
-        {
-            return Unauthorized(new { message = "Invalid username or password." });
-        }
-
-        if (verifyResult == PasswordVerificationResult.SuccessRehashNeeded)
-        {
-            user.PasswordHash = passwordHasher.HashPassword(user, request.Password);
-            await dbContext.SaveChangesAsync(cancellationToken);
         }
 
         return Ok(BuildAuthResponse(user));
@@ -54,28 +41,29 @@ public sealed class AuthController(
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request, CancellationToken cancellationToken)
     {
-        var trimmedUsername = request.Username.Trim();
-        var normalizedUsername = trimmedUsername.ToUpperInvariant();
-
-        var exists = await dbContext.Users
-            .AnyAsync(u => u.UsernameNormalized == normalizedUsername, cancellationToken);
-
-        if (exists)
+        if (await userRepository.UsernameExistsAsync(request.Username, null, cancellationToken))
         {
             return Conflict(new { message = "Username is already taken." });
         }
 
-        var user = new AppUser
-        {
-            Username = trimmedUsername,
-            UsernameNormalized = normalizedUsername,
-            Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim(),
-            Role = "User",
-        };
-        user.PasswordHash = passwordHasher.HashPassword(user, request.Password);
+        var defaultRoleId = await userRepository.GetRoleIdByNameAsync("User", cancellationToken) ?? 2;
+        var createRequest = new CreateUserRequest(
+            Username: request.Username.Trim(),
+            Password: request.Password,
+            FullName: string.IsNullOrWhiteSpace(request.FullName)
+                ? request.Username.Trim()
+                : request.FullName.Trim(),
+            PhoneNo: request.PhoneNo,
+            EmailId: request.Email,
+            Role: defaultRoleId
+        );
 
-        dbContext.Users.Add(user);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        var created = await userRepository.CreateAsync(createRequest, null, cancellationToken);
+        var user = await userRepository.GetEntityByIdAsync(created.Id, cancellationToken);
+        if (user is null)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Unable to load created user." });
+        }
 
         var response = BuildAuthResponse(user);
         return CreatedAtAction(nameof(GetCurrentUser), response);
@@ -90,31 +78,44 @@ public sealed class AuthController(
         var userIdClaim =
             User.FindFirstValue(ClaimTypes.NameIdentifier)
             ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        if (!Guid.TryParse(userIdClaim, out var userId))
+        if (!int.TryParse(userIdClaim, out var userId))
         {
             return Unauthorized(new { message = "Invalid authentication token." });
         }
 
-        var user = await dbContext.Users
-            .AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
-
+        var user = await userRepository.GetByIdAsync(userId, cancellationToken);
         if (user is null)
         {
             return Unauthorized(new { message = "User account was not found." });
         }
 
-        return Ok(new UserProfileDto(user.Id, user.Username, user.Email, user.Role));
+        return Ok(new UserProfileDto(
+            Id: user.Id,
+            Username: user.Username,
+            Email: user.EmailId,
+            Role: user.RoleName ?? user.Role.ToString(),
+            FullName: user.FullName,
+            PhoneNo: user.PhoneNo
+        ));
     }
 
-    private AuthResponse BuildAuthResponse(AppUser user)
+    private AuthResponse BuildAuthResponse(UserMst user)
     {
         var (token, expiresAtUtc) = jwtTokenService.GenerateAccessToken(user);
+        var roleName = user.RoleNavigation?.RoleName ?? user.Role.ToString();
+
         return new AuthResponse(
             AccessToken: token,
             TokenType: "Bearer",
             ExpiresAtUtc: expiresAtUtc,
-            User: new UserProfileDto(user.Id, user.Username, user.Email, user.Role)
+            User: new UserProfileDto(
+                Id: user.Id,
+                Username: user.Username,
+                Email: user.EmailId,
+                Role: roleName,
+                FullName: user.FullName,
+                PhoneNo: user.PhoneNo
+            )
         );
     }
 }

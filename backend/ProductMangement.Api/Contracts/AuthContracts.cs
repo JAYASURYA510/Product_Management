@@ -21,14 +21,20 @@ public sealed record RegisterRequest(
     string Password,
     [EmailAddress(ErrorMessage = "E-mail address is invalid.")]
     [MaxLength(256)]
-    string? Email = null
+    string? Email = null,
+    [MaxLength(150)]
+    string? FullName = null,
+    [MaxLength(20)]
+    string? PhoneNo = null
 );
 
 public sealed record UserProfileDto(
-    Guid Id,
+    int Id,
     string Username,
     string? Email,
-    string Role
+    string Role,
+    string? FullName = null,
+    string? PhoneNo = null
 );
 
 public sealed record AuthResponse(

@@ -1,0 +1,16 @@
+﻿using ProductMangement.Api.IRepository;
+using ProductMangement.Api.Repository;
+using ProductMangement.Api.Services;
+
+namespace ProductMangement.Api.Data
+{
+    public static class RepositoryServiceExtensions
+    {
+        public static IServiceCollection AddRepositoryServices(this IServiceCollection services)
+        {
+            services.AddScoped<IJwtTokenService, JwtTokenService>();
+            services.AddScoped<IUserRepositroy, UserRepositroy>();
+            return services;
+        }
+    }
+}

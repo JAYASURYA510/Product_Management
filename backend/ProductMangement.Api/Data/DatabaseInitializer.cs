@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProductMangement.Api.Models;
 
@@ -10,34 +9,56 @@ public static class DatabaseInitializer
     {
         using var scope = services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<AppUser>>();
 
         await dbContext.Database.EnsureCreatedAsync(cancellationToken);
 
-        if (await dbContext.Users.AnyAsync(cancellationToken))
+        var adminRole = await dbContext.Roles
+            .FirstOrDefaultAsync(r => r.RoleName == "Admin", cancellationToken);
+        if (adminRole is null)
+        {
+            adminRole = new RoleMst
+            {
+                RoleName = "Admin",
+            };
+            dbContext.Roles.Add(adminRole);
+        }
+
+        var userRole = await dbContext.Roles
+            .FirstOrDefaultAsync(r => r.RoleName == "User", cancellationToken);
+        if (userRole is null)
+        {
+            userRole = new RoleMst
+            {
+                RoleName = "User",
+            };
+            dbContext.Roles.Add(userRole);
+        }
+
+        if (dbContext.ChangeTracker.HasChanges())
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        if (await dbContext.UserMsts.AnyAsync(cancellationToken))
         {
             return;
         }
 
-        var admin = new AppUser
+        var now = DateTime.UtcNow;
+
+        var admin = new UserMst
         {
             Username = "admin",
-            UsernameNormalized = "ADMIN",
-            Email = "admin@productmangement.local",
-            Role = "Admin",
+            Password = BCrypt.Net.BCrypt.HashPassword("Admin@123"),
+            FullName = "System Administrator",
+            PhoneNo = "9999999999",
+            EmailId = "admin@productmangement.local",
+            Role = adminRole.Id,
+            CreatedBy = null,
+            CreatedDate = now,
         };
-        admin.PasswordHash = passwordHasher.HashPassword(admin, "Admin@123");
 
-        var demo = new AppUser
-        {
-            Username = "demo",
-            UsernameNormalized = "DEMO",
-            Email = "demo@productmangement.local",
-            Role = "User",
-        };
-        demo.PasswordHash = passwordHasher.HashPassword(demo, "Demo@123");
-
-        dbContext.Users.AddRange(admin, demo);
+        dbContext.UserMsts.AddRange(admin);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 }

@@ -1,14 +1,14 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using ProductMangement.Api.Data;
-using ProductMangement.Api.Models;
+using ProductMangement.Api.IRepository;
 using ProductMangement.Api.Options;
+using ProductMangement.Api.Repository;
 using ProductMangement.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,15 +22,10 @@ builder.Services
     )
     .ValidateOnStart();
 
-builder.Services.AddDbContext<AppDbContext>((sp, options) =>
-{
-    var configuration = sp.GetRequiredService<IConfiguration>();
-    var connectionString = configuration.GetConnectionString("DefaultConnection")
-        ?? "Data Source=productmanagement.db";
-    options.UseSqlite(connectionString);
-});
-builder.Services.AddScoped<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
-builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddRepositoryServices();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
 builder.Services
