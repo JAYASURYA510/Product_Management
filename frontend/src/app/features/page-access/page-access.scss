@@ -1,0 +1,102 @@
+:host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-access-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.page-access-controls {
+  display: grid;
+  grid-template-columns: minmax(210px, 260px) 1fr;
+  gap: 14px;
+  align-items: end;
+}
+
+.page-access-role,
+.page-access-search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.page-access-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #465045;
+  padding-left: 6px;
+}
+
+.page-access-role ng-select.pm-select {
+  &.ng-select-single .ng-select-container,
+  &.ng-select-opened.ng-select-bottom > .ng-select-container,
+  &.ng-select-opened.ng-select-top > .ng-select-container {
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+.page-access-table {
+  --mat-checkbox-selected-icon-color: #668065;
+  --mat-checkbox-selected-hover-icon-color: #587057;
+  --mat-checkbox-selected-focus-icon-color: #587057;
+  --mat-checkbox-selected-pressed-icon-color: #465a45;
+  --mat-checkbox-selected-checkmark-color: #ffffff;
+  --mat-checkbox-unselected-icon-color: #586156;
+  --mat-checkbox-unselected-hover-icon-color: #2f372e;
+
+  .checkbox-col {
+    width: 56px;
+    padding-left: 12px;
+    padding-right: 4px;
+  }
+
+  .status-col {
+    width: 128px;
+    text-align: right;
+  }
+}
+
+.page-access-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.page-access-hint {
+  font-size: 0.85rem;
+  color: #586156;
+}
+
+.page-access-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.save-access-btn {
+  height: 44px;
+  padding: 0 22px;
+}
+
+@media (max-width: 680px) {
+  .page-access-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .page-access-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .page-access-actions {
+    justify-content: flex-end;
+  }
+}

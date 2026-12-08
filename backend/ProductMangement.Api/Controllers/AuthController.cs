@@ -95,7 +95,8 @@ public sealed class AuthController(
             Email: user.EmailId,
             Role: user.RoleName ?? user.Role.ToString(),
             FullName: user.FullName,
-            PhoneNo: user.PhoneNo
+            PhoneNo: user.PhoneNo,
+            RoleId: user.Role
         ));
     }
 
@@ -114,7 +115,8 @@ public sealed class AuthController(
                 Email: user.EmailId,
                 Role: roleName,
                 FullName: user.FullName,
-                PhoneNo: user.PhoneNo
+                PhoneNo: user.PhoneNo,
+                RoleId: user.Role
             )
         );
     }

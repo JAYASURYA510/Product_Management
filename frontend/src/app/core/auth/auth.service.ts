@@ -19,6 +19,15 @@ export class AuthService {
   readonly accessToken = this._accessToken.asReadonly();
   readonly currentUser = this._currentUser.asReadonly();
   readonly isAuthenticated = computed(() => Boolean(this._accessToken() && this._currentUser()));
+  readonly isAdmin = computed(() => {
+    const user = this._currentUser() as (UserProfile & { roleId?: unknown }) | null;
+    if (!user) {
+      return false;
+    }
+    const roleName = String(user.role ?? '').trim().toLowerCase();
+    const roleId = Number(user.roleId);
+    return roleId === 1 || roleName === 'admin';
+  });
 
   login(payload: LoginRequest): Observable<AuthResponse> {
     return this.api

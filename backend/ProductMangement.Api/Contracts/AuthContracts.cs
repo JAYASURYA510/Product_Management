@@ -33,6 +33,7 @@ public sealed record UserProfileDto(
     string Username,
     string? Email,
     string Role,
+    int RoleId,
     string? FullName = null,
     string? PhoneNo = null
 );

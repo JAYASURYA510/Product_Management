@@ -1,4 +1,27 @@
 <main class="add-user-page">
+  @if (!isAdmin()) {
+    <section class="pm-list-card pm-restricted-card" aria-labelledby="add-user-restricted-heading">
+      <div class="pm-state-box pm-restricted-box" role="alert">
+        <span class="pm-restricted-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+        </span>
+        <h1 id="add-user-restricted-heading" class="pm-restricted-title">Page is not available</h1>
+        <p class="pm-restricted-message">
+          You do not have permission to view this page. Please contact the administrator.
+        </p>
+      </div>
+    </section>
+  } @else {
   <section class="add-user-card" aria-labelledby="add-user-heading">
     <header class="card-header">
       <h1 id="add-user-heading" class="card-title">Add User</h1>
@@ -185,4 +208,5 @@
       </div>
     </form>
   </section>
+  }
 </main>

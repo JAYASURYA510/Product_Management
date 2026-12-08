@@ -66,6 +66,7 @@ export class UserList implements OnInit {
   ] as const;
 
   protected readonly currentUser = this.authService.currentUser;
+  protected readonly isAdmin = this.authService.isAdmin;
   protected readonly users = signal<UserListItem[]>([]);
   protected readonly isLoading = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
@@ -106,6 +107,9 @@ export class UserList implements OnInit {
   });
 
   ngOnInit(): void {
+    if (!this.isAdmin()) {
+      return;
+    }
     this.loadUsers();
     this.getroles();
   }

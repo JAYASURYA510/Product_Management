@@ -40,6 +40,7 @@ type AddUserField =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddUser implements OnInit {
+  localStorageData = JSON.parse(localStorage.getItem('pm_current_user') || '{}');
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly usersService = inject(UsersService);
@@ -47,6 +48,7 @@ export class AddUser implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly commanService = inject(CommanService);
 
+  protected readonly isAdmin = this.authService.isAdmin;
   protected readonly showPassword = signal(false);
   protected readonly submitted = signal(false);
   protected readonly isSubmitting = signal(false);
@@ -63,6 +65,9 @@ export class AddUser implements OnInit {
   });
 
   ngOnInit(): void {
+    if (!this.isAdmin()) {
+      return;
+    }
     this.getroles();
   }
 
@@ -129,6 +134,9 @@ export class AddUser implements OnInit {
       .subscribe({
         next: (data: unknown) => {
           this.roleList = data
+          if(this.localStorageData.roleId === 1){
+            this.roleList = this.roleList.filter((role: any) => role.id !== 1);
+          }
         },
         error: () => {
           // Keep default roleOptions fallback if Menu/GetAllRoles fails.

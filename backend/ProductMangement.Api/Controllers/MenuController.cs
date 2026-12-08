@@ -46,7 +46,7 @@ namespace ProductMangement.Api.Controllers
         }
 
         [HttpPost("SaveMenu")]
-        public async Task<IActionResult> saveMenu(Guid tenantId, saveMenuDto menu)
+        public async Task<IActionResult> saveMenu(saveMenuDto menu)
         {
             var existingRecords = await context.RoleMenus.Where(x => x.RoleId == menu.RoleId).ToListAsync();
 
