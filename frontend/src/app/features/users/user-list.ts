@@ -14,27 +14,44 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { Router, RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
+import { NgSelectComponent } from '@ng-select/ng-select';
+import { finalize, Subject } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { UserListItem, UserResponse, UsersService } from '../../core/users/users.service';
+import { CommanService } from '../../core/services/comman.service';
 
 const PHONE_PATTERN = /^[0-9+\-\s()]{7,20}$/;
 
 type EditUserField = 'username' | 'fullName' | 'phoneNo' | 'emailId' | 'role' | 'password';
 
+export interface RoleOption {
+  id: number;
+  label: string;
+}
+
 @Component({
   selector: 'app-user-list',
-  imports: [DatePipe, ReactiveFormsModule, RouterLink, MatTableModule, MatButtonModule],
+  imports: [
+    DatePipe,
+    ReactiveFormsModule,
+    RouterLink,
+    MatTableModule,
+    MatButtonModule,
+    NgSelectComponent,
+  ],
   templateUrl: './user-list.html',
   styleUrl: './user-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserList implements OnInit {
+  protected readonly unsubscribe$ = new Subject<void>();
+  localStorageData = JSON.parse(localStorage.getItem('pm_current_user') || '{}');
   private readonly fb = inject(FormBuilder);
   private readonly usersService = inject(UsersService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly commanService = inject(CommanService);
 
   protected readonly displayedColumns: readonly string[] = [
     'user',
@@ -90,6 +107,7 @@ export class UserList implements OnInit {
 
   ngOnInit(): void {
     this.loadUsers();
+    this.getroles();
   }
 
   protected loadUsers(): void {
@@ -112,6 +130,20 @@ export class UserList implements OnInit {
             return;
           }
           this.errorMessage.set('Unable to load users. Ensure the backend API is running.');
+        },
+      });
+  }
+  roleList : any;
+   getroles(): void {
+    this.commanService
+      .list('Menu/GetAllRoles')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data: unknown) => {
+          this.roleList = data
+        },
+        error: () => {
+          // Keep default roleOptions fallback if Menu/GetAllRoles fails.
         },
       });
   }

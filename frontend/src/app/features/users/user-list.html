@@ -214,15 +214,16 @@
 
             <div class="pm-modal-field">
               <label for="edit-role">Role</label>
-              <select
-                id="edit-role"
+              <ng-select
+                labelForId="edit-role"
+                [items]=roleList
+                bindLabel="roleName"
+                bindValue="id"
+                [clearable]="true"
+                placeholder="Select role"
                 formControlName="role"
                 [attr.aria-invalid]="hasEditError('role')"
-              >
-                @for (option of roleOptions; track option.id) {
-                  <option [ngValue]="option.id">{{ option.label }}</option>
-                }
-              </select>
+              ></ng-select>
             </div>
           </div>
 
@@ -271,20 +272,6 @@
             </div>
           </div>
 
-          <div class="pm-modal-field">
-            <label for="edit-password">New Password (optional)</label>
-            <input
-              id="edit-password"
-              type="password"
-              formControlName="password"
-              placeholder="Leave blank to keep current password"
-              autocomplete="new-password"
-              [attr.aria-invalid]="hasEditError('password')"
-            />
-            @if (hasEditError('password', 'minlength')) {
-              <p class="pm-modal-error" role="alert">Password must be at least 6 characters.</p>
-            }
-          </div>
 
           <div class="pm-modal-actions">
             <button

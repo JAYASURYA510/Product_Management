@@ -86,8 +86,8 @@
     border-color: #b44c43;
   }
 
-  input,
-  select {
+  > input,
+  > select {
     flex: 1;
     min-width: 0;
     height: 100%;
@@ -103,10 +103,32 @@
     }
   }
 
-  select {
+  > select {
     appearance: none;
     cursor: pointer;
     padding-right: 4px;
+  }
+
+  &.select-pill {
+    position: relative;
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+
+    &:hover,
+    &:focus-within {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 18px;
+      z-index: 1002;
+      pointer-events: none;
+    }
   }
 }
 

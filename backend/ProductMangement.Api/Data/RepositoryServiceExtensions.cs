@@ -1,4 +1,4 @@
-﻿using ProductMangement.Api.IRepository;
+using ProductMangement.Api.IRepository;
 using ProductMangement.Api.Repository;
 using ProductMangement.Api.Services;
 
@@ -10,6 +10,7 @@ namespace ProductMangement.Api.Data
         {
             services.AddScoped<IJwtTokenService, JwtTokenService>();
             services.AddScoped<IUserRepositroy, UserRepositroy>();
+            services.AddScoped<IMenuRepository, MenuRepository>();
             return services;
         }
     }

@@ -7,18 +7,13 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 {
     public DbSet<RoleMst> Roles => Set<RoleMst>();
     public DbSet<UserMst> UserMsts => Set<UserMst>();
+    public DbSet<MenuMst> MenuMsts { get; set; }
+    public DbSet<RoleMst> RoleMsts { get; set; }
+    public DbSet<RoleMenu> RoleMenus { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-
-        modelBuilder.Entity<RoleMst>(entity =>
-        {
-            entity.ToTable("role_mst");
-            entity.HasKey(r => r.Id);
-            entity.Property(r => r.RoleName).IsRequired().HasMaxLength(50);
-            entity.HasIndex(r => r.RoleName).IsUnique();
-        });
 
         modelBuilder.Entity<UserMst>(entity =>
         {

@@ -1,17 +1,27 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { UsersService } from '../../core/users/users.service';
+import { CommanService } from '../../core/services/comman.service';
+import { NgSelectComponent } from '@ng-select/ng-select';
 
 const MOBILE_PATTERN = /^[0-9+\-\s()]{7,15}$/;
-const ROLE_ID_BY_NAME: Record<'User' | 'Admin', number> = {
-  Admin: 1,
-  User: 2,
-};
+
+export interface AddUserRoleOption {
+  id: number;
+  roleName: string;
+}
 
 type AddUserField =
   | 'fullName'
@@ -24,19 +34,19 @@ type AddUserField =
 
 @Component({
   selector: 'app-add-user',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, NgSelectComponent],
   templateUrl: './add-user.html',
   styleUrl: './add-user.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AddUser {
+export class AddUser implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly usersService = inject(UsersService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly commanService = inject(CommanService);
 
-  protected readonly roles: readonly ('User' | 'Admin')[] = ['User', 'Admin'];
   protected readonly showPassword = signal(false);
   protected readonly submitted = signal(false);
   protected readonly isSubmitting = signal(false);
@@ -46,11 +56,15 @@ export class AddUser {
     fullName: ['', [Validators.required, Validators.minLength(2)]],
     lastName: ['', [Validators.required, Validators.minLength(2)]],
     mobileNumber: ['', [Validators.required, Validators.pattern(MOBILE_PATTERN)]],
-    role: ['User' as 'User' | 'Admin', [Validators.required]],
+    role: [null, [Validators.required]],
     username: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
+
+  ngOnInit(): void {
+    this.getroles();
+  }
 
   protected togglePasswordVisibility(): void {
     this.showPassword.update((visible) => !visible);
@@ -90,7 +104,7 @@ export class AddUser {
         fullName: combinedFullName,
         phoneNo: trimmedPhone || null,
         emailId: trimmedEmail || null,
-        role: ROLE_ID_BY_NAME[role],
+        role: Number(role),
         createdBy,
       })
       .pipe(
@@ -106,6 +120,22 @@ export class AddUser {
         },
       });
   }
+
+   roleList : any;
+   getroles(): void {
+    this.commanService
+      .list('Menu/GetAllRoles')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data: unknown) => {
+          this.roleList = data
+        },
+        error: () => {
+          // Keep default roleOptions fallback if Menu/GetAllRoles fails.
+        },
+      });
+  }
+
 
   private resolveErrorMessage(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
