@@ -1,0 +1,136 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
+import { AuthService } from '../../core/auth/auth.service';
+import { UsersService } from '../../core/users/users.service';
+
+const MOBILE_PATTERN = /^[0-9+\-\s()]{7,15}$/;
+const ROLE_ID_BY_NAME: Record<'User' | 'Admin', number> = {
+  Admin: 1,
+  User: 2,
+};
+
+type AddUserField =
+  | 'fullName'
+  | 'lastName'
+  | 'mobileNumber'
+  | 'role'
+  | 'username'
+  | 'email'
+  | 'password';
+
+@Component({
+  selector: 'app-add-user',
+  imports: [ReactiveFormsModule, RouterLink],
+  templateUrl: './add-user.html',
+  styleUrl: './add-user.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AddUser {
+  private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly usersService = inject(UsersService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly roles: readonly ('User' | 'Admin')[] = ['User', 'Admin'];
+  protected readonly showPassword = signal(false);
+  protected readonly submitted = signal(false);
+  protected readonly isSubmitting = signal(false);
+  protected readonly formError = signal<string | null>(null);
+
+  protected readonly addUserForm = this.fb.nonNullable.group({
+    fullName: ['', [Validators.required, Validators.minLength(2)]],
+    lastName: ['', [Validators.required, Validators.minLength(2)]],
+    mobileNumber: ['', [Validators.required, Validators.pattern(MOBILE_PATTERN)]],
+    role: ['User' as 'User' | 'Admin', [Validators.required]],
+    username: ['', [Validators.required, Validators.minLength(3)]],
+    email: ['', [Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
+  });
+
+  protected togglePasswordVisibility(): void {
+    this.showPassword.update((visible) => !visible);
+  }
+
+  protected hasError(controlName: AddUserField, errorCode?: string): boolean {
+    const control = this.addUserForm.controls[controlName];
+    const shouldShow = control.invalid && (control.touched || this.submitted());
+    if (!shouldShow) {
+      return false;
+    }
+    return errorCode ? control.hasError(errorCode) : true;
+  }
+
+  protected onSubmit(): void {
+    this.submitted.set(true);
+    this.formError.set(null);
+    this.addUserForm.markAllAsTouched();
+
+    if (this.addUserForm.invalid || this.isSubmitting()) {
+      return;
+    }
+
+    const { fullName, lastName, mobileNumber, role, username, email, password } =
+      this.addUserForm.getRawValue();
+    const combinedFullName = [fullName.trim(), lastName.trim()].filter(Boolean).join(' ');
+    const trimmedPhone = mobileNumber.trim();
+    const trimmedEmail = email.trim();
+    const currentUserId = Number(this.authService.currentUser()?.id);
+    const createdBy = Number.isInteger(currentUserId) && currentUserId > 0 ? currentUserId : null;
+    this.isSubmitting.set(true);
+
+    this.usersService
+      .createUser({
+        username: username.trim(),
+        password,
+        fullName: combinedFullName,
+        phoneNo: trimmedPhone || null,
+        emailId: trimmedEmail || null,
+        role: ROLE_ID_BY_NAME[role],
+        createdBy,
+      })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isSubmitting.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          void this.router.navigate(['/users']);
+        },
+        error: (err: unknown) => {
+          this.formError.set(this.resolveErrorMessage(err));
+        },
+      });
+  }
+
+  private resolveErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 0) {
+        return 'Unable to reach the server.';
+      }
+      if (error.status === 401) {
+        return 'Your session has expired. Please log in again.';
+      }
+      if (typeof error.error === 'object' && error.error !== null) {
+        if ('message' in error.error) {
+          return String((error.error as { message: unknown }).message);
+        }
+        if ('errors' in error.error) {
+          const errors = (error.error as { errors: Record<string, string[]> }).errors;
+          const firstError = Object.values(errors).flat()[0];
+          if (firstError) {
+            return firstError;
+          }
+        }
+      }
+      if (error.status === 409) {
+        return 'Username is already taken.';
+      }
+    }
+    return 'Unable to create user. Please try again.';
+  }
+}

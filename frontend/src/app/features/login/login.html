@@ -1,183 +1,250 @@
 <main class="auth-page">
   <section class="auth-card" aria-labelledby="login-heading">
-    <div class="brand-mark" aria-hidden="true">
-      <svg class="lotus-icon" viewBox="0 0 80 50" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Center petal -->
+    <div class="auth-visual" aria-hidden="true">
+      <div class="visual-brand">
+        <svg class="lotus-icon" viewBox="0 0 80 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M40 6C34.5 14.5 33.5 24.5 40 35C46.5 24.5 45.5 14.5 40 6Z" fill="currentColor" />
+          <path d="M27.5 11.5C26.5 20.5 30 29.5 38 35.5C35.5 25 33.5 17 27.5 11.5Z" fill="currentColor" />
+          <path d="M52.5 11.5C46.5 17 44.5 25 42 35.5C50 29.5 53.5 20.5 52.5 11.5Z" fill="currentColor" />
+          <path d="M16.5 21C19 29.5 26 35.5 36 37.5C30 30.5 24.5 24 16.5 21Z" fill="currentColor" />
+          <path d="M63.5 21C55.5 24 50 30.5 44 37.5C54 35.5 61 29.5 63.5 21Z" fill="currentColor" />
+          <path d="M11 32.5C16.5 39 24.5 41.5 34.5 40C27 36.5 20 33.5 11 32.5Z" fill="currentColor" />
+          <path d="M69 32.5C60 33.5 53 36.5 45.5 40C55.5 41.5 63.5 39 69 32.5Z" fill="currentColor" />
+        </svg>
+        <div class="visual-brand-text">
+          <span>PRODUCT</span>
+          <strong>MANGEMENT</strong>
+        </div>
+      </div>
+
+      <svg class="scene-svg" viewBox="0 0 400 310" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Organic sage backdrop blobs -->
         <path
-          d="M40 6C34.5 14.5 33.5 24.5 40 35C46.5 24.5 45.5 14.5 40 6Z"
-          fill="currentColor"
+          d="M52 132C32 76 92 28 168 38C244 48 334 84 344 152C354 220 294 274 196 276C98 278 72 188 52 132Z"
+          fill="#DDE7E3"
         />
-        <!-- Inner left petal -->
         <path
-          d="M27.5 11.5C26.5 20.5 30 29.5 38 35.5C35.5 25 33.5 17 27.5 11.5Z"
-          fill="currentColor"
+          d="M86 156C72 110 122 76 184 84C246 92 304 124 300 176C296 228 240 252 172 248C104 244 100 202 86 156Z"
+          fill="#C5D6D0"
         />
-        <!-- Inner right petal -->
+
+        <!-- Soft floating bokeh circles -->
+        <circle cx="64" cy="64" r="15" fill="#EEF3F1" />
+        <circle cx="136" cy="24" r="11" fill="#EEF3F1" />
+        <circle cx="348" cy="96" r="12" fill="#EEF3F1" />
+        <circle cx="344" cy="214" r="18" fill="#EEF3F1" />
+        <circle cx="48" cy="238" r="13" fill="#EEF3F1" />
+
+        <!-- Floating print job sheet badge -->
+        <g transform="translate(238, 40) rotate(12)">
+          <rect x="0" y="0" width="38" height="46" rx="6" fill="#FFFFFF" stroke="#8EB3AA" stroke-width="2" />
+          <line x1="8" y1="14" x2="30" y2="14" stroke="#2D4C42" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="8" y1="23" x2="26" y2="23" stroke="#7CA39C" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="8" y1="32" x2="22" y2="32" stroke="#C5D6D0" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="34" cy="6" r="7" fill="#E47A61" />
+          <path d="M31 6L33.2 8.2L37.5 4" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+
+        <!-- Desk shadow and tabletop -->
+        <ellipse cx="192" cy="238" rx="116" ry="12" fill="#2E4A40" opacity="0.18" />
+        <rect x="78" y="218" width="214" height="10" rx="5" fill="#375D50" />
+        <rect x="94" y="228" width="10" height="14" rx="2" fill="#27463B" />
+        <rect x="266" y="228" width="10" height="14" rx="2" fill="#27463B" />
+
+        <!-- Desktop monitor on left -->
+        <rect x="96" y="128" width="96" height="66" rx="8" fill="#27463B" />
+        <rect x="102" y="134" width="84" height="50" rx="4" fill="#F7FAF9" />
+        <!-- Monitor stand & keyboard -->
+        <rect x="137" y="194" width="14" height="18" fill="#394943" />
+        <rect x="122" y="210" width="44" height="8" rx="4" fill="#27463B" />
+        <rect x="108" y="212" width="38" height="5" rx="2.5" fill="#5D7B71" />
+
+        <!-- Document preview inside monitor -->
+        <rect x="110" y="142" width="44" height="34" rx="3" fill="#DDE7E3" />
+        <rect x="116" y="148" width="22" height="4" rx="2" fill="#2D4C42" />
+        <rect x="116" y="156" width="32" height="3" rx="1.5" fill="#6F8C82" />
+        <rect x="116" y="162" width="28" height="3" rx="1.5" fill="#6F8C82" />
+        <rect x="116" y="168" width="18" height="3" rx="1.5" fill="#8EB3AA" />
+        <!-- Print button on screen -->
+        <rect x="159" y="150" width="20" height="18" rx="4" fill="#7CA39C" />
+        <rect x="164" y="154" width="10" height="6" rx="1" fill="#FFFFFF" />
+        <rect x="163" y="160" width="12" height="5" rx="1" fill="#2D4C42" />
+
+        <!-- Dotted print signal from desktop to printer -->
         <path
-          d="M52.5 11.5C46.5 17 44.5 25 42 35.5C50 29.5 53.5 20.5 52.5 11.5Z"
-          fill="currentColor"
+          d="M192 152C206 142 214 142 224 154"
+          stroke="#7CA39C"
+          stroke-width="2.5"
+          stroke-dasharray="4 4"
+          stroke-linecap="round"
         />
-        <!-- Outer left petal -->
+
+        <!-- Desktop Printer on right -->
+        <!-- Top paper input tray + sheets -->
+        <rect x="220" y="144" width="44" height="22" rx="4" fill="#394943" />
+        <rect x="226" y="132" width="32" height="24" rx="2" fill="#FFFFFF" stroke="#C5D6D0" stroke-width="1.5" />
+        <line x1="232" y1="140" x2="252" y2="140" stroke="#A7BEB6" stroke-width="2" stroke-linecap="round" />
+
+        <!-- Printer body -->
+        <rect x="206" y="162" width="72" height="44" rx="9" fill="#2D4C42" />
+        <rect x="206" y="178" width="72" height="12" fill="#3D6356" />
+        <!-- Status LEDs -->
+        <circle cx="262" cy="170" r="3" fill="#F2C864" />
+        <circle cx="252" cy="170" r="3" fill="#8BE0B5" />
+        <!-- Printer output slot & printed page coming out -->
+        <rect x="218" y="190" width="48" height="6" rx="2" fill="#1C312A" />
+        <path d="M224 193H260L264 218H220L224 193Z" fill="#FFFFFF" stroke="#C5D6D0" stroke-width="1.5" />
+        <line x1="229" y1="201" x2="254" y2="201" stroke="#2D4C42" stroke-width="2.2" stroke-linecap="round" />
+        <line x1="228" y1="208" x2="250" y2="208" stroke="#7CA39C" stroke-width="2" stroke-linecap="round" />
+        <line x1="227" y1="214" x2="244" y2="214" stroke="#A7BEB6" stroke-width="2" stroke-linecap="round" />
+        <!-- Printer feet -->
+        <rect x="214" y="206" width="12" height="12" rx="2" fill="#20362F" />
+        <rect x="258" y="206" width="12" height="12" rx="2" fill="#20362F" />
+
+        <!-- Cartoon person standing on right taking the printed page -->
+        <ellipse cx="304" cy="240" rx="18" ry="5" fill="#2E4A40" opacity="0.22" />
+        <!-- Legs -->
+        <path d="M298 206L292 238H299L304 212L310 238H317L310 206Z" fill="#2A3430" />
+        <!-- Torso / sweater -->
+        <path d="M292 170C292 165 316 165 316 170L318 208H290L292 170Z" fill="#E47A61" />
+        <!-- Reaching arm taking paper -->
+        <path d="M294 176L262 198" stroke="#E47A61" stroke-width="8" stroke-linecap="round" />
+        <circle cx="261" cy="199" r="4.5" fill="#F2C8A0" />
+        <!-- Other arm -->
+        <path d="M314 177L324 198" stroke="#D16850" stroke-width="7" stroke-linecap="round" />
+        <circle cx="324" cy="199" r="4" fill="#F2C8A0" />
+        <!-- Head & hair -->
+        <circle cx="304" cy="153" r="10" fill="#F2C8A0" />
+        <path d="M294 152C294 143 314 141 314 151C310 147 299 147 294 152Z" fill="#27332F" />
+      </svg>
+
+      <!-- Organic full-height S-curve wave into right green panel -->
+      <svg class="wave-divider" viewBox="0 0 180 720" preserveAspectRatio="none">
         <path
-          d="M16.5 21C19 29.5 26 35.5 36 37.5C30 30.5 24.5 24 16.5 21Z"
-          fill="currentColor"
-        />
-        <!-- Outer right petal -->
-        <path
-          d="M63.5 21C55.5 24 50 30.5 44 37.5C54 35.5 61 29.5 63.5 21Z"
-          fill="currentColor"
-        />
-        <!-- Base left leaf -->
-        <path
-          d="M11 32.5C16.5 39 24.5 41.5 34.5 40C27 36.5 20 33.5 11 32.5Z"
-          fill="currentColor"
-        />
-        <!-- Base right leaf -->
-        <path
-          d="M69 32.5C60 33.5 53 36.5 45.5 40C55.5 41.5 63.5 39 69 32.5Z"
-          fill="currentColor"
+          d="M0,0 C115,155 15,285 110,435 C165,525 140,635 55,720 L180,720 L180,0 Z"
+          fill="#2d4c42"
         />
       </svg>
+
+      <p class="visual-footnote">ProductMangement Workspace<br />Desktop Print &amp; User Portal</p>
     </div>
 
-    <header class="auth-header">
-      <h1 id="login-heading" class="auth-title">
-        Your journey starts here<br />
-        Take the first step
-      </h1>
-    </header>
+    <div class="auth-panel">
+      <div class="auth-panel-inner">
+        <header class="auth-header">
+          <h1 id="login-heading" class="auth-title">Login</h1>
+        </header>
 
-    @if (currentUser(); as user) {
-      <div class="auth-success" role="status" aria-live="polite">
-        <p class="auth-success-title">Welcome back, {{ user.username }}</p>
-        <p class="auth-success-subtitle">
-          Signed in to ProductMangement &middot; Role: {{ user.role }}
-        </p>
-        <button type="button" class="submit-btn" (click)="signOut()">Sign out</button>
-      </div>
-    } @else {
-      <form class="auth-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
-        @if (authError(); as errorMessage) {
-          <p class="auth-error-banner" role="alert">{{ errorMessage }}</p>
-        }
-
-        <div class="field-group">
-          <div class="input-pill" [class.input-pill--error]="hasError('username')">
-            <span class="input-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                <path
-                  d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12Z"
-                />
-                <path
-                  d="M12 14C7.58172 14 4 16.6863 4 20C4 20.5523 4.44772 21 5 21H19C19.5523 21 20 20.5523 20 20C20 16.6863 16.4183 14 12 14Z"
-                />
-              </svg>
-            </span>
-
-            <label class="sr-only" for="login-username">Username</label>
-            <input
-              id="login-username"
-              type="text"
-              formControlName="username"
-              placeholder="Username"
-              autocomplete="username"
-              [attr.aria-invalid]="hasError('username')"
-              aria-describedby="username-error"
-            />
-          </div>
-
-          @if (hasError('username', 'required')) {
-            <p id="username-error" class="field-error" role="alert">Username is required.</p>
-          } @else if (hasError('username', 'minlength')) {
-            <p id="username-error" class="field-error" role="alert">
-              Username must be at least 3 characters.
+        @if (currentUser(); as user) {
+          <div class="auth-success" role="status" aria-live="polite">
+            <p class="auth-success-title">Welcome back, {{ user.username }}</p>
+            <p class="auth-success-subtitle">
+              Signed in to ProductMangement &middot; Role: {{ user.role }}
             </p>
-          }
-        </div>
+            <button type="button" class="submit-btn" (click)="signOut()">Sign out</button>
+          </div>
+        } @else {
+          <form class="auth-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+            @if (authError(); as errorMessage) {
+              <p class="auth-error-banner" role="alert">{{ errorMessage }}</p>
+            }
 
-        <div class="field-group">
-          <div class="input-pill" [class.input-pill--error]="hasError('password')">
-            <span class="input-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                <path
-                  fill-rule="evenodd"
-                  clip-rule="evenodd"
-                  d="M7 10V7C7 4.23858 9.23858 2 12 2C14.7614 2 17 4.23858 17 7V10H18C19.1046 10 20 10.8954 20 12V19C20 20.1046 19.1046 21 18 21H6C4.89543 21 4 20.1046 4 19V12C4 10.8954 4.89543 10 6 10H7ZM9 7C9 5.34315 10.3431 4 12 4C13.6569 4 15 5.34315 15 7V10H9V7ZM13 15.7324C13.5978 15.3866 14 14.7403 14 14C14 12.8954 13.1046 12 12 12C10.8954 12 10 12.8954 10 14C10 14.7403 10.4022 15.3866 11 15.7324V17.5C11 17.7761 11.2239 18 11.5 18H12.5C12.7761 18 13 17.7761 13 17.5V15.7324Z"
+            <div class="field-group">
+              <label class="field-label" for="login-username">Username</label>
+              <div class="input-pill" [class.input-pill--error]="hasError('username')">
+                <input
+                  id="login-username"
+                  type="text"
+                  formControlName="username"
+                  placeholder="Enter your username"
+                  autocomplete="username"
+                  [attr.aria-invalid]="hasError('username')"
+                  aria-describedby="username-error"
                 />
-              </svg>
-            </span>
+              </div>
 
-            <label class="sr-only" for="login-password">Password</label>
-            <input
-              id="login-password"
-              [type]="showPassword() ? 'text' : 'password'"
-              formControlName="password"
-              placeholder="Password"
-              autocomplete="current-password"
-              [attr.aria-invalid]="hasError('password')"
-              aria-describedby="password-error"
-            />
-
-            <button
-              type="button"
-              class="eye-toggle"
-              (click)="togglePasswordVisibility()"
-              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
-              [attr.aria-pressed]="showPassword()"
-            >
-              @if (showPassword()) {
-                <!-- Eye-off icon -->
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
-                  />
-                  <path
-                    d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"
-                  />
-                  <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
-                  <line x1="1" y1="1" x2="23" y2="23" />
-                </svg>
-              } @else {
-                <!-- Eye icon -->
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                >
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
+              @if (hasError('username', 'required')) {
+                <p id="username-error" class="field-error" role="alert">Username is required.</p>
+              } @else if (hasError('username', 'minlength')) {
+                <p id="username-error" class="field-error" role="alert">
+                  Username must be at least 3 characters.
+                </p>
               }
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="login-password">Password</label>
+              <div class="input-pill" [class.input-pill--error]="hasError('password')">
+                <input
+                  id="login-password"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  formControlName="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  [attr.aria-invalid]="hasError('password')"
+                  aria-describedby="password-error"
+                />
+
+                <button
+                  type="button"
+                  class="eye-toggle"
+                  (click)="togglePasswordVisibility()"
+                  [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                  [attr.aria-pressed]="showPassword()"
+                >
+                  @if (showPassword()) {
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
+                      />
+                      <path
+                        d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"
+                      />
+                      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                  } @else {
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  }
+                </button>
+              </div>
+
+              @if (hasError('password', 'required')) {
+                <p id="password-error" class="field-error" role="alert">Password is required.</p>
+              } @else if (hasError('password', 'minlength')) {
+                <p id="password-error" class="field-error" role="alert">
+                  Password must be at least 6 characters.
+                </p>
+              }
+            </div>
+
+            <button type="submit" class="submit-btn" [disabled]="isSubmitting()">
+              {{ isSubmitting() ? 'Signing in...' : 'Log in' }}
             </button>
-          </div>
+          </form>
+        }
+      </div>
 
-          @if (hasError('password', 'required')) {
-            <p id="password-error" class="field-error" role="alert">Password is required.</p>
-          } @else if (hasError('password', 'minlength')) {
-            <p id="password-error" class="field-error" role="alert">
-              Password must be at least 6 characters.
-            </p>
-          }
-        </div>
-
-        <button type="submit" class="submit-btn" [disabled]="isSubmitting()">
-          {{ isSubmitting() ? 'Signing in...' : 'Log in' }}
-        </button>
-      </form>
-    }
+      <p class="panel-footnote">Authorized ProductMangement access only</p>
+    </div>
   </section>
 </main>

@@ -1,0 +1,188 @@
+<main class="add-user-page">
+  <section class="add-user-card" aria-labelledby="add-user-heading">
+    <header class="card-header">
+      <h1 id="add-user-heading" class="card-title">Add User</h1>
+      <p class="card-subtitle">Create a new ProductMangement user account</p>
+    </header>
+
+    <form class="add-user-form" [formGroup]="addUserForm" (ngSubmit)="onSubmit()" novalidate>
+      @if (formError(); as errorMessage) {
+      <p class="form-error-banner" role="alert">{{ errorMessage }}</p>
+      }
+
+      <div class="form-row">
+        <div class="field-group">
+          <div class="input-pill" [class.input-pill--error]="hasError('fullName')">
+            <span class="input-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12Z" />
+                <path
+                  d="M12 14C7.58172 14 4 16.6863 4 20C4 20.5523 4.44772 21 5 21H19C19.5523 21 20 20.5523 20 20C20 16.6863 16.4183 14 12 14Z" />
+              </svg>
+            </span>
+            <label class="sr-only" for="add-fullname">Full name</label>
+            <input id="add-fullname" type="text" formControlName="fullName" placeholder="Full name"
+              autocomplete="given-name" [attr.aria-invalid]="hasError('fullName')" />
+          </div>
+          @if (hasError('fullName', 'required')) {
+          <p class="field-error" role="alert">Full name is required.</p>
+          } @else if (hasError('fullName', 'minlength')) {
+          <p class="field-error" role="alert">Full name must be at least 2 characters.</p>
+          }
+        </div>
+
+        <div class="field-group">
+          <div class="input-pill" [class.input-pill--error]="hasError('lastName')">
+            <span class="input-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12Z" />
+                <path
+                  d="M12 14C7.58172 14 4 16.6863 4 20C4 20.5523 4.44772 21 5 21H19C19.5523 21 20 20.5523 20 20C20 16.6863 16.4183 14 12 14Z" />
+              </svg>
+            </span>
+            <label class="sr-only" for="add-lastname">Last name</label>
+            <input id="add-lastname" type="text" formControlName="lastName" placeholder="Last name"
+              autocomplete="family-name" [attr.aria-invalid]="hasError('lastName')" />
+          </div>
+          @if (hasError('lastName', 'required')) {
+          <p class="field-error" role="alert">Last name is required.</p>
+          } @else if (hasError('lastName', 'minlength')) {
+          <p class="field-error" role="alert">Last name must be at least 2 characters.</p>
+          }
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field-group">
+          <div class="input-pill" [class.input-pill--error]="hasError('mobileNumber')">
+            <span class="input-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M6.62 10.79C8.06 13.62 10.38 15.94 13.21 17.38L15.41 15.18C15.68 14.91 16.08 14.82 16.43 14.94C17.55 15.31 18.76 15.51 20 15.51C20.55 15.51 21 15.96 21 16.51V20C21 20.55 20.55 21 20 21C10.61 21 3 13.39 3 4C3 3.45 3.45 3 4 3H7.5C8.05 3 8.5 3.45 8.5 4C8.5 5.25 8.7 6.45 9.07 7.57C9.18 7.92 9.1 8.31 8.82 8.59L6.62 10.79Z" />
+              </svg>
+            </span>
+            <label class="sr-only" for="add-mobile">Mobile number</label>
+            <input id="add-mobile" type="tel" formControlName="mobileNumber" placeholder="Mobile number"
+              autocomplete="tel" [attr.aria-invalid]="hasError('mobileNumber')" />
+          </div>
+          @if (hasError('mobileNumber', 'required')) {
+          <p class="field-error" role="alert">Mobile number is required.</p>
+          } @else if (hasError('mobileNumber', 'pattern')) {
+          <p class="field-error" role="alert">Enter a valid 7-15 digit mobile number.</p>
+          }
+        </div>
+
+        <div class="field-group field-group--right">
+          <div class="input-pill select-pill" [class.input-pill--error]="hasError('role')">
+            <span class="input-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2Z" />
+              </svg>
+            </span>
+            <label class="sr-only" for="add-role">Role</label>
+            <select id="add-role" formControlName="role" [attr.aria-invalid]="hasError('role')">
+              @for (roleOption of roles; track roleOption) {
+              <option [value]="roleOption">{{ roleOption }}</option>
+              }
+            </select>
+            <span class="select-caret" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </span>
+          </div>
+          @if (hasError('role', 'required')) {
+          <p class="field-error" role="alert">Role is required.</p>
+          }
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field-group">
+          <div class="input-pill" [class.input-pill--error]="hasError('username')">
+            <span class="input-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12Z" />
+                <path
+                  d="M12 14C7.58172 14 4 16.6863 4 20C4 20.5523 4.44772 21 5 21H19C19.5523 21 20 20.5523 20 20C20 16.6863 16.4183 14 12 14Z" />
+              </svg>
+            </span>
+            <label class="sr-only" for="add-username">Username</label>
+            <input id="add-username" type="text" formControlName="username" placeholder="Username" autocomplete="off"
+              [attr.aria-invalid]="hasError('username')" />
+          </div>
+          @if (hasError('username', 'required')) {
+          <p class="field-error" role="alert">Username is required.</p>
+          } @else if (hasError('username', 'minlength')) {
+          <p class="field-error" role="alert">Username must be at least 3 characters.</p>
+          }
+        </div>
+
+        <div class="field-group">
+          <div class="input-pill" [class.input-pill--error]="hasError('email')">
+            <span class="input-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4ZM20 8L12 13L4 8V18H20V8ZM12 11L20 6H4L12 11Z" />
+              </svg>
+            </span>
+            <label class="sr-only" for="add-email">E-mail (optional)</label>
+            <input id="add-email" type="email" formControlName="email" placeholder="E-mail (optional)"
+              autocomplete="email" [attr.aria-invalid]="hasError('email')" />
+          </div>
+          @if (hasError('email', 'email')) {
+          <p class="field-error" role="alert">Please enter a valid e-mail address.</p>
+          }
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="input-pill" [class.input-pill--error]="hasError('password')">
+          <span class="input-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path fill-rule="evenodd" clip-rule="evenodd"
+                d="M7 10V7C7 4.23858 9.23858 2 12 2C14.7614 2 17 4.23858 17 7V10H18C19.1046 10 20 10.8954 20 12V19C20 20.1046 19.1046 21 18 21H6C4.89543 21 4 20.1046 4 19V12C4 10.8954 4.89543 10 6 10H7ZM9 7C9 5.34315 10.3431 4 12 4C13.6569 4 15 5.34315 15 7V10H9V7ZM13 15.7324C13.5978 15.3866 14 14.7403 14 14C14 12.8954 13.1046 12 12 12C10.8954 12 10 12.8954 10 14C10 14.7403 10.4022 15.3866 11 15.7324V17.5C11 17.7761 11.2239 18 11.5 18H12.5C12.7761 18 13 17.7761 13 17.5V15.7324Z" />
+            </svg>
+          </span>
+          <label class="sr-only" for="add-password">Password</label>
+          <input id="add-password" [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+            placeholder="Password" autocomplete="new-password" [attr.aria-invalid]="hasError('password')" />
+          <button type="button" class="eye-toggle" (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="showPassword()">
+            @if (showPassword()) {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+              <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+              <line x1="1" y1="1" x2="23" y2="23" />
+            </svg>
+            } @else {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            }
+          </button>
+        </div>
+        @if (hasError('password', 'required')) {
+        <p class="field-error" role="alert">Password is required.</p>
+        } @else if (hasError('password', 'minlength')) {
+        <p class="field-error" role="alert">Password must be at least 6 characters.</p>
+        }
+      </div>
+
+      <div class="form-actions">
+        <a class="cancel-btn" routerLink="/users">Cancel</a>
+        <button type="submit" class="submit-btn" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Creating...' : 'Create User' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</main>

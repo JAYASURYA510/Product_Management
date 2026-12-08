@@ -1,24 +1,72 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Environment } from '../services/environment';
+import { ApiService } from '../services/api.service';
 
 export interface UserListItem {
-  id: string;
+  id: string | number;
   username: string;
   email: string | null;
   role: string;
   createdAtUtc: string;
 }
 
+export interface UserResponse {
+  id: number;
+  username: string;
+  fullName: string;
+  phoneNo: string | null;
+  emailId: string | null;
+  role: number;
+  roleName: string | null;
+  createdBy: number | null;
+  createdDate: string;
+  updatedBy: number | null;
+  updatedDate: string | null;
+}
+
+export interface CreateUserRequest {
+  username: string;
+  password: string;
+  fullName: string;
+  phoneNo?: string | null;
+  emailId?: string | null;
+  role: number;
+  createdBy?: number | null;
+}
+
+export interface UpdateUserRequest {
+  username: string;
+  fullName: string;
+  password?: string | null;
+  phoneNo?: string | null;
+  emailId?: string | null;
+  role: number;
+  updatedBy?: number | null;
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class UsersService {
-  private readonly http = inject(HttpClient);
-  private readonly env = inject(Environment);
+  private readonly api = inject(ApiService);
 
   getUsers(): Observable<UserListItem[]> {
-    return this.http.get<UserListItem[]>(this.env.buildApiUrl('users'));
+    return this.api.get<UserListItem[]>('users');
+  }
+
+  getUserById(id: number): Observable<UserResponse> {
+    return this.api.get<UserResponse>(`user/${id}`);
+  }
+
+  createUser(payload: CreateUserRequest): Observable<UserResponse> {
+    return this.api.post<UserResponse, CreateUserRequest>('user', payload);
+  }
+
+  updateUser(id: number, payload: UpdateUserRequest): Observable<UserResponse> {
+    return this.api.put<UserResponse, UpdateUserRequest>(`user/${id}`, payload);
+  }
+
+  deleteUser(id: number): Observable<void> {
+    return this.api.delete<void>(`user/${id}`);
   }
 }

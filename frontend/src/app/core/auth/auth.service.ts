@@ -1,7 +1,6 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, tap, throwError } from 'rxjs';
-import { Environment } from '../services/environment';
+import { ApiService } from '../services/api.service';
 import { AuthResponse, LoginRequest, RegisterRequest, UserProfile } from './auth.models';
 
 const TOKEN_STORAGE_KEY = 'pm_access_token';
@@ -12,9 +11,7 @@ const USER_STORAGE_KEY = 'pm_current_user';
   providedIn: 'root',
 })
 export class AuthService {
-  private readonly http = inject(HttpClient);
-  private readonly env = inject(Environment);
-  private readonly apiBase = this.env.authBaseUrl;
+  private readonly api = inject(ApiService);
 
   private readonly _accessToken = signal<string | null>(this.readStoredToken());
   private readonly _currentUser = signal<UserProfile | null>(this.readStoredUser());
@@ -24,19 +21,19 @@ export class AuthService {
   readonly isAuthenticated = computed(() => Boolean(this._accessToken() && this._currentUser()));
 
   login(payload: LoginRequest): Observable<AuthResponse> {
-    return this.http
-      .post<AuthResponse>(`${this.apiBase}/login`, payload)
+    return this.api
+      .post<AuthResponse, LoginRequest>('auth/login', payload)
       .pipe(tap((response) => this.persistSession(response)));
   }
 
   register(payload: RegisterRequest): Observable<AuthResponse> {
-    return this.http
-      .post<AuthResponse>(`${this.apiBase}/register`, payload)
+    return this.api
+      .post<AuthResponse, RegisterRequest>('auth/register', payload)
       .pipe(tap((response) => this.persistSession(response)));
   }
 
   fetchCurrentUser(): Observable<UserProfile> {
-    return this.http.get<UserProfile>(`${this.apiBase}/me`).pipe(
+    return this.api.get<UserProfile>('auth/me').pipe(
       tap((user) => {
         this._currentUser.set(user);
         this.safeWriteStorage(USER_STORAGE_KEY, JSON.stringify(user));

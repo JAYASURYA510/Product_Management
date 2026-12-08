@@ -1,0 +1,86 @@
+<header class="navbar">
+  <div class="navbar-inner">
+    <div class="navbar-left">
+      <a class="brand" routerLink="/users">
+        <svg class="lotus-icon" viewBox="0 0 80 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M40 6C34.5 14.5 33.5 24.5 40 35C46.5 24.5 45.5 14.5 40 6Z" fill="currentColor" />
+          <path d="M27.5 11.5C26.5 20.5 30 29.5 38 35.5C35.5 25 33.5 17 27.5 11.5Z" fill="currentColor" />
+          <path d="M52.5 11.5C46.5 17 44.5 25 42 35.5C50 29.5 53.5 20.5 52.5 11.5Z" fill="currentColor" />
+          <path d="M16.5 21C19 29.5 26 35.5 36 37.5C30 30.5 24.5 24 16.5 21Z" fill="currentColor" />
+          <path d="M63.5 21C55.5 24 50 30.5 44 37.5C54 35.5 61 29.5 63.5 21Z" fill="currentColor" />
+          <path d="M11 32.5C16.5 39 24.5 41.5 34.5 40C27 36.5 20 33.5 11 32.5Z" fill="currentColor" />
+          <path d="M69 32.5C60 33.5 53 36.5 45.5 40C55.5 41.5 63.5 39 69 32.5Z" fill="currentColor" />
+        </svg>
+        <span class="brand-name">ProductMangement</span>
+      </a>
+    </div>
+
+    <nav class="nav-links" aria-label="Main navigation">
+      <a
+        class="nav-btn"
+        routerLink="/users"
+        routerLinkActive="nav-btn--active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        User List
+      </a>
+      <a
+        class="nav-btn"
+        routerLink="/users/add"
+        routerLinkActive="nav-btn--active"
+      >
+        Add User
+      </a>
+    </nav>
+
+    <div class="navbar-right">
+      @if (currentUser(); as user) {
+        <div class="user-menu-wrap">
+          <button
+            type="button"
+            class="user-trigger"
+            (click)="toggleMenu()"
+            aria-haspopup="menu"
+            [attr.aria-expanded]="isMenuOpen()"
+          >
+            <span class="user-avatar" aria-hidden="true">
+              {{ user.username.charAt(0).toUpperCase() }}
+            </span>
+            <span class="user-name">{{ user.username }}</span>
+            <svg
+              class="chevron"
+              [class.chevron--open]="isMenuOpen()"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+
+          @if (isMenuOpen()) {
+            <div class="user-popup" role="menu" aria-label="User account menu">
+              <div class="popup-profile">
+                <span class="popup-username">{{ user.username }}</span>
+                <span class="popup-role">{{ user.role }}</span>
+              </div>
+              <div class="popup-divider" aria-hidden="true"></div>
+              <button
+                type="button"
+                class="popup-signout"
+                role="menuitem"
+                (click)="signOut()"
+              >
+                Sign out
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</header>

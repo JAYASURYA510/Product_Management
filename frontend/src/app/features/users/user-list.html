@@ -1,32 +1,12 @@
 <main class="users-page">
   <section class="users-card" aria-labelledby="users-heading">
     <header class="users-header">
-      <div class="users-brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg class="lotus-icon" viewBox="0 0 80 50" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M40 6C34.5 14.5 33.5 24.5 40 35C46.5 24.5 45.5 14.5 40 6Z" fill="currentColor" />
-            <path d="M27.5 11.5C26.5 20.5 30 29.5 38 35.5C35.5 25 33.5 17 27.5 11.5Z" fill="currentColor" />
-            <path d="M52.5 11.5C46.5 17 44.5 25 42 35.5C50 29.5 53.5 20.5 52.5 11.5Z" fill="currentColor" />
-            <path d="M16.5 21C19 29.5 26 35.5 36 37.5C30 30.5 24.5 24 16.5 21Z" fill="currentColor" />
-            <path d="M63.5 21C55.5 24 50 30.5 44 37.5C54 35.5 61 29.5 63.5 21Z" fill="currentColor" />
-            <path d="M11 32.5C16.5 39 24.5 41.5 34.5 40C27 36.5 20 33.5 11 32.5Z" fill="currentColor" />
-            <path d="M69 32.5C60 33.5 53 36.5 45.5 40C55.5 41.5 63.5 39 69 32.5Z" fill="currentColor" />
-          </svg>
-        </div>
-        <div>
-          <h1 id="users-heading" class="users-title">Users</h1>
-          <p class="users-subtitle">ProductMangement directory</p>
-        </div>
+      <div>
+        <h1 id="users-heading" class="users-title">User List</h1>
+        <p class="users-subtitle">Manage registered ProductMangement users</p>
       </div>
 
-      <div class="header-actions">
-        @if (currentUser(); as user) {
-          <span class="session-pill">
-            {{ user.username }} &middot; {{ user.role }}
-          </span>
-        }
-        <button type="button" class="signout-btn" (click)="signOut()">Sign out</button>
-      </div>
+      <a class="add-user-btn" routerLink="/users/add">+ Add User</a>
     </header>
 
     <div class="toolbar">
@@ -59,6 +39,20 @@
       </button>
     </div>
 
+    @if (actionNotice(); as notice) {
+      <div class="action-notice" role="status" aria-live="polite">
+        <span>{{ notice }}</span>
+        <button
+          type="button"
+          class="notice-close-btn"
+          aria-label="Dismiss notice"
+          (click)="dismissActionNotice()"
+        >
+          &times;
+        </button>
+      </div>
+    }
+
     @if (errorMessage(); as err) {
       <div class="state-box state-box--error" role="alert">
         <p>{{ err }}</p>
@@ -74,44 +68,291 @@
       </div>
     } @else {
       <div class="table-wrap">
-        <table class="users-table">
-          <thead>
-            <tr>
-              <th scope="col">User</th>
-              <th scope="col">E-mail</th>
-              <th scope="col">Role</th>
-              <th scope="col">Created</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (user of filteredUsers(); track user.id) {
-              <tr>
-                <td>
-                  <div class="user-cell">
-                    <span class="avatar" aria-hidden="true">
-                      {{ user.username.charAt(0).toUpperCase() }}
-                    </span>
-                    <span class="username">{{ user.username }}</span>
-                    @if (currentUser()?.username === user.username) {
-                      <span class="you-tag">You</span>
-                    }
-                  </div>
-                </td>
-                <td class="muted">{{ user.email || '—' }}</td>
-                <td>
-                  <span
-                    class="role-badge"
-                    [class.role-badge--admin]="user.role === 'Admin'"
+        <table mat-table [dataSource]="filteredUsers()" class="users-table" aria-label="User list">
+          <ng-container matColumnDef="user">
+            <th mat-header-cell *matHeaderCellDef>User</th>
+            <td mat-cell *matCellDef="let user">
+              <div class="user-cell">
+                <span class="avatar" aria-hidden="true">
+                  {{ user.username.charAt(0).toUpperCase() }}
+                </span>
+                <span class="username">{{ user.username }}</span>
+                @if (currentUser()?.username === user.username) {
+                  <span class="you-tag">You</span>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef>E-mail</th>
+            <td mat-cell *matCellDef="let user" class="muted">{{ user.email || '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="role">
+            <th mat-header-cell *matHeaderCellDef>Role</th>
+            <td mat-cell *matCellDef="let user">
+              <span class="role-badge" [class.role-badge--admin]="user.role === 'Admin'">
+                {{ user.role }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="created">
+            <th mat-header-cell *matHeaderCellDef>Created</th>
+            <td mat-cell *matCellDef="let user" class="muted">
+              {{ user.createdAtUtc | date: 'mediumDate' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="actions-col">Actions</th>
+            <td mat-cell *matCellDef="let user" class="actions-col">
+              <div class="action-buttons">
+                <button
+                  type="button"
+                  mat-icon-button
+                  class="action-btn action-btn--edit"
+                  title="Edit user"
+                  [attr.aria-label]="'Edit ' + user.username"
+                  (click)="onEditUser(user)"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
                   >
-                    {{ user.role }}
-                  </span>
-                </td>
-                <td class="muted">{{ user.createdAtUtc | date: 'mediumDate' }}</td>
-              </tr>
-            }
-          </tbody>
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  mat-icon-button
+                  class="action-btn action-btn--delete"
+                  title="Delete user"
+                  [attr.aria-label]="'Delete ' + user.username"
+                  (click)="onDeleteUser(user)"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 6h18" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    <line x1="10" y1="11" x2="10" y2="17" />
+                    <line x1="14" y1="11" x2="14" y2="17" />
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
         </table>
       </div>
     }
   </section>
 </main>
+
+@if (editingUser(); as target) {
+  <div class="pm-modal-backdrop" role="presentation" (click)="closeEditModal()">
+    <section
+      class="pm-modal-card edit-user-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edit-user-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="pm-modal-header">
+        <h2 id="edit-user-title" class="pm-modal-title">Edit User</h2>
+        <button
+          type="button"
+          class="pm-modal-close"
+          aria-label="Close edit dialog"
+          (click)="closeEditModal()"
+        >
+          &times;
+        </button>
+      </header>
+
+      @if (isEditLoading()) {
+        <p class="pm-modal-copy" role="status">Loading user details...</p>
+      } @else {
+        <form class="pm-modal-form" [formGroup]="editForm" (ngSubmit)="onSaveEdit()" novalidate>
+          @if (editError(); as err) {
+            <p class="pm-modal-banner" role="alert">{{ err }}</p>
+          }
+
+          <div class="pm-modal-grid">
+            <div class="pm-modal-field">
+              <label for="edit-username">Username</label>
+              <input
+                id="edit-username"
+                type="text"
+                formControlName="username"
+                [attr.aria-invalid]="hasEditError('username')"
+              />
+              @if (hasEditError('username', 'required')) {
+                <p class="pm-modal-error" role="alert">Username is required.</p>
+              } @else if (hasEditError('username', 'minlength')) {
+                <p class="pm-modal-error" role="alert">At least 3 characters required.</p>
+              }
+            </div>
+
+            <div class="pm-modal-field">
+              <label for="edit-role">Role</label>
+              <select
+                id="edit-role"
+                formControlName="role"
+                [attr.aria-invalid]="hasEditError('role')"
+              >
+                @for (option of roleOptions; track option.id) {
+                  <option [ngValue]="option.id">{{ option.label }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="edit-fullname">Full Name</label>
+            <input
+              id="edit-fullname"
+              type="text"
+              formControlName="fullName"
+              [attr.aria-invalid]="hasEditError('fullName')"
+            />
+            @if (hasEditError('fullName', 'required')) {
+              <p class="pm-modal-error" role="alert">Full name is required.</p>
+            } @else if (hasEditError('fullName', 'minlength')) {
+              <p class="pm-modal-error" role="alert">At least 2 characters required.</p>
+            }
+          </div>
+
+          <div class="pm-modal-grid">
+            <div class="pm-modal-field">
+              <label for="edit-phone">Phone No</label>
+              <input
+                id="edit-phone"
+                type="tel"
+                formControlName="phoneNo"
+                placeholder="Optional"
+                [attr.aria-invalid]="hasEditError('phoneNo')"
+              />
+              @if (hasEditError('phoneNo', 'pattern')) {
+                <p class="pm-modal-error" role="alert">Enter a valid 7-20 digit phone number.</p>
+              }
+            </div>
+
+            <div class="pm-modal-field">
+              <label for="edit-email">E-mail</label>
+              <input
+                id="edit-email"
+                type="email"
+                formControlName="emailId"
+                placeholder="Optional"
+                [attr.aria-invalid]="hasEditError('emailId')"
+              />
+              @if (hasEditError('emailId', 'email')) {
+                <p class="pm-modal-error" role="alert">Enter a valid e-mail address.</p>
+              }
+            </div>
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="edit-password">New Password (optional)</label>
+            <input
+              id="edit-password"
+              type="password"
+              formControlName="password"
+              placeholder="Leave blank to keep current password"
+              autocomplete="new-password"
+              [attr.aria-invalid]="hasEditError('password')"
+            />
+            @if (hasEditError('password', 'minlength')) {
+              <p class="pm-modal-error" role="alert">Password must be at least 6 characters.</p>
+            }
+          </div>
+
+          <div class="pm-modal-actions">
+            <button
+              type="button"
+              class="pm-btn pm-btn--secondary"
+              [disabled]="isSavingEdit()"
+              (click)="closeEditModal()"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="pm-btn pm-btn--primary" [disabled]="isSavingEdit()">
+              {{ isSavingEdit() ? 'Saving...' : 'Save Changes' }}
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+  </div>
+}
+
+@if (deletingUser(); as target) {
+  <div class="pm-modal-backdrop" role="presentation" (click)="closeDeleteModal()">
+    <section
+      class="pm-modal-card pm-modal-card--compact delete-user-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-user-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="pm-modal-header">
+        <h2 id="delete-user-title" class="pm-modal-title">Delete User</h2>
+        <button
+          type="button"
+          class="pm-modal-close"
+          aria-label="Close delete dialog"
+          (click)="closeDeleteModal()"
+        >
+          &times;
+        </button>
+      </header>
+
+      <p class="pm-modal-copy">
+        Are you sure you want to delete <strong>{{ target.username }}</strong>? This action cannot
+        be undone.
+      </p>
+
+      @if (deleteError(); as err) {
+        <p class="pm-modal-banner" role="alert">{{ err }}</p>
+      }
+
+      <div class="pm-modal-actions">
+        <button
+          type="button"
+          class="pm-btn pm-btn--secondary"
+          [disabled]="isDeleting()"
+          (click)="closeDeleteModal()"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="pm-btn pm-btn--danger"
+          [disabled]="isDeleting()"
+          (click)="confirmDeleteUser()"
+        >
+          {{ isDeleting() ? 'Deleting...' : 'Delete' }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

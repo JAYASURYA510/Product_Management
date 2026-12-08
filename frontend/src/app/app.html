@@ -1,1 +1,7 @@
+@if (isAuthenticated()) {
+<app-navbar />
+}
 <router-outlet />
+@if (isAuthenticated()) {
+<app-footer />
+}
