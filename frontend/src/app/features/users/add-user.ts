@@ -98,8 +98,7 @@ export class AddUser implements OnInit {
     const combinedFullName = [fullName.trim(), lastName.trim()].filter(Boolean).join(' ');
     const trimmedPhone = mobileNumber.trim();
     const trimmedEmail = email.trim();
-    const currentUserId = Number(this.authService.currentUser()?.id);
-    const createdBy = Number.isInteger(currentUserId) && currentUserId > 0 ? currentUserId : null;
+    const createdBy = this.localStorageData.id || null;
     this.isSubmitting.set(true);
 
     this.usersService

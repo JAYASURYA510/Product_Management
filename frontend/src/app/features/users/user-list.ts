@@ -242,7 +242,7 @@ export class UserList implements OnInit {
         phoneNo: raw.phoneNo.trim() || null,
         emailId: raw.emailId.trim() || null,
         role: Number(raw.role),
-        updatedBy: this.getCurrentNumericUserId(),
+        updatedBy: this.localStorageData.id || null,
       })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
