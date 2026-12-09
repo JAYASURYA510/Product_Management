@@ -11,6 +11,7 @@ namespace ProductMangement.Api.Data
             services.AddScoped<IJwtTokenService, JwtTokenService>();
             services.AddScoped<IUserRepositroy, UserRepositroy>();
             services.AddScoped<IMenuRepository, MenuRepository>();
+            services.AddScoped<IProductRepository, ProductRepository>();
             return services;
         }
     }

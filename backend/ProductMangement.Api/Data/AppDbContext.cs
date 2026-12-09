@@ -10,6 +10,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<MenuMst> MenuMsts { get; set; }
     public DbSet<RoleMst> RoleMsts { get; set; }
     public DbSet<RoleMenu> RoleMenus { get; set; }
+    public DbSet<CategoryMst> CategoryMst { get; set; }
+    public DbSet<ProductMst> ProductMst { get; set; }
+    public DbSet<SubCategoryMst> SubCategoryMst { get; set; }
+    public DbSet<ProductStock> ProductStock { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
