@@ -5,7 +5,7 @@ namespace ProductMangement.Api.IRepository;
 
 public interface IUserRepositroy
 {
-    Task<IReadOnlyList<UserResponseDto>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<UserResponseDto>> GetAllAsync(Guid? tenantId = null, CancellationToken cancellationToken = default);
     Task<UserResponseDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     Task<UserMst?> GetEntityByIdAsync(int id, CancellationToken cancellationToken = default);
     Task<UserMst?> GetByUsernameAsync(string username, CancellationToken cancellationToken = default);
@@ -13,7 +13,8 @@ public interface IUserRepositroy
     Task<bool> UsernameExistsAsync(string username, int? excludeUserId = null, CancellationToken cancellationToken = default);
     Task<bool> RoleExistsAsync(int roleId, CancellationToken cancellationToken = default);
     Task<int?> GetRoleIdByNameAsync(string roleName, CancellationToken cancellationToken = default);
-    Task<UserResponseDto> CreateAsync(CreateUserRequest request, int? actorUserId = null, CancellationToken cancellationToken = default);
-    Task<UserResponseDto?> UpdateAsync(int id, UpdateUserRequest request, int? actorUserId = null, CancellationToken cancellationToken = default);
+    Task<bool> TenantExistsAsync(Guid tenantId, CancellationToken cancellationToken = default);
+    Task<UserResponseDto> CreateAsync(CreateUserRequest request, int? actorUserId = null, Guid? resolvedTenantId = null, CancellationToken cancellationToken = default);
+    Task<UserResponseDto?> UpdateAsync(int id, UpdateUserRequest request, int? actorUserId = null, Guid? resolvedTenantId = null, CancellationToken cancellationToken = default);
     Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default);
 }

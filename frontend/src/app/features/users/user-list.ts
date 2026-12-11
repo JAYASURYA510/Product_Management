@@ -144,7 +144,10 @@ export class UserList implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (data: unknown) => {
-          this.roleList = data
+          if (this.localStorageData.roleId === 2) {
+            this.roleList = data
+            this.roleList = this.roleList.filter((role: any) => role.id > 2);
+          }
         },
         error: () => {
           // Keep default roleOptions fallback if Menu/GetAllRoles fails.

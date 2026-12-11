@@ -136,8 +136,8 @@ export class AddUser implements OnInit {
       .subscribe({
         next: (data: unknown) => {
           this.roleList = data
-          if(this.localStorageData.roleId === 1){
-            this.roleList = this.roleList.filter((role: any) => role.id !== 1);
+          if(this.localStorageData.roleId === 2){
+            this.roleList = this.roleList.filter((role: any) => role.id > 2);
           }
         },
         error: () => {

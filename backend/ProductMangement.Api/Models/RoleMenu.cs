@@ -17,5 +17,8 @@ namespace ProductMangement.Api.Models
         [Column("menu_id")]
         public string MenuId { get; set; } = string.Empty;
 
+        [Column("tenant_id")]
+        public Guid? TenantId { get; set; } = Guid.Empty;
+
     }
 }

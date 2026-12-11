@@ -43,6 +43,7 @@ export interface SaveMenuRequest {
 })
 export class PageAccess implements OnInit {
   localStorageData = JSON.parse(localStorage.getItem('pm_current_user') || '{}');
+  tenantId = this.localStorageData.tenantId;
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly commanService = inject(CommanService);
@@ -152,8 +153,8 @@ export class PageAccess implements OnInit {
       .subscribe({
         next: (data: any) => {
           let roleList = Array.isArray(data) ? data : [];
-          if (this.localStorageData.roleId === 1) {
-            roleList = roleList.filter((role: any) => role.id !== 1);
+          if (this.localStorageData.roleId === 2) {
+            roleList = roleList.filter((role: any) => role.id > 2);
           }
           this.roles.set(roleList);
 
@@ -330,7 +331,7 @@ export class PageAccess implements OnInit {
     this.isSaving.set(true);
 
     this.commanService
-      .create('Menu/SaveMenu', payload)
+      .create(`Menu/SaveMenu/${this.tenantId}`, payload)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isSaving.set(false)),

@@ -23,6 +23,7 @@ namespace ProductMangement.Api.Data.DTOs
         public string? ParentName { get; set; }
 
         public int DisplayOrder { get; set; }
+        public Guid? Tenant { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<MenuDto>? Children { get; set; }
@@ -54,5 +55,6 @@ namespace ProductMangement.Api.Data.DTOs
     {
         public int RoleId { get; set; }
         public List<int> MenuIds { get; set; } = new();
+        public Guid? TenantId { get; set; }
     }
 }

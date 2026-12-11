@@ -42,11 +42,11 @@ namespace ProductMangement.Api.Repository
             }
         }
 
-        public async Task<List<MenuDto>> getNavMenu(int roleId)
+        public async Task<List<MenuDto>> getNavMenu(Guid tenantId, int roleId)
         {
             List<MenuMst> menus;
 
-            if (roleId == 1)
+            if (roleId == 1 || roleId == 2) // Admin or Super Admin
             {
                 menus = await context.MenuMsts
                     .AsNoTracking()
@@ -59,7 +59,7 @@ namespace ProductMangement.Api.Repository
             {
                 var roleMenuStrings = await context.RoleMenus
                     .AsNoTracking()
-                    .Where(rm => rm.RoleId == roleId)
+                    .Where(rm => rm.RoleId == roleId && rm.TenantId == tenantId)
                     .Select(rm => rm.MenuId)
                     .ToListAsync();
 
