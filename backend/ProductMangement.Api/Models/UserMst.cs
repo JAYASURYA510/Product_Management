@@ -41,6 +41,9 @@ public sealed class UserMst
     [ForeignKey(nameof(Role))]
     public RoleMst? RoleNavigation { get; set; }
 
+    [Column("tenant_id")]
+    public Guid TenantId { get; set; } = Guid.Empty;
+
     [Column("created_by")]
     public int? CreatedBy { get; set; }
 

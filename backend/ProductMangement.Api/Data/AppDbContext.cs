@@ -14,6 +14,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<ProductMst> ProductMst { get; set; }
     public DbSet<SubCategoryMst> SubCategoryMst { get; set; }
     public DbSet<ProductStock> ProductStock { get; set; }
+    public DbSet<CompanyMst> CompanyMst { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,7 +30,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.Property(u => u.PhoneNo).HasMaxLength(20);
             entity.Property(u => u.EmailId).HasMaxLength(256);
             entity.Property(u => u.Role).IsRequired();
+            entity.Property(u => u.TenantId).HasDefaultValue(Guid.Empty);
             entity.HasIndex(u => u.Username).IsUnique();
+            entity.HasIndex(u => u.TenantId);
 
             entity.HasOne(u => u.RoleNavigation)
                 .WithMany(r => r.Users)

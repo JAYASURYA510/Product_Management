@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProductMangement.Api.Contracts;
 using ProductMangement.Api.IRepository;
+using ProductMangement.Api.Models;
 
 namespace ProductMangement.Api.Controllers;
 
@@ -16,17 +17,43 @@ public sealed class UserController(IUserRepositroy userRepository) : ControllerB
     [ProducesResponseType<IReadOnlyList<UserResponseDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<UserResponseDto>>> GetAll(CancellationToken cancellationToken)
     {
-        var users = await userRepository.GetAllAsync(cancellationToken);
-        return Ok(users);
+        var actor = await GetCurrentActorAsync(cancellationToken);
+        if (actor is null)
+        {
+            return Unauthorized(new { message = "Invalid authentication token." });
+        }
+
+        if (actor.Role == RoleIds.ItAdmin)
+        {
+            return Ok(await userRepository.GetAllAsync(null, cancellationToken));
+        }
+
+        if (actor.TenantId == Guid.Empty)
+        {
+            return Ok(Array.Empty<UserResponseDto>());
+        }
+
+        return Ok(await userRepository.GetAllAsync(actor.TenantId, cancellationToken));
     }
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UserResponseDto>> GetById(int id, CancellationToken cancellationToken)
     {
+        var actor = await GetCurrentActorAsync(cancellationToken);
+        if (actor is null)
+        {
+            return Unauthorized(new { message = "Invalid authentication token." });
+        }
+
         var user = await userRepository.GetByIdAsync(id, cancellationToken);
         if (user is null)
         {
             return NotFound(new { message = $"User with id {id} was not found." });
+        }
+
+        if (actor.Role != RoleIds.ItAdmin && (actor.TenantId == Guid.Empty || user.TenantId != actor.TenantId))
+        {
+            return Forbid();
         }
 
         return Ok(user);
@@ -37,6 +64,25 @@ public sealed class UserController(IUserRepositroy userRepository) : ControllerB
         [FromBody] CreateUserRequest request,
         CancellationToken cancellationToken)
     {
+        var actor = await GetCurrentActorAsync(cancellationToken);
+        if (actor is null)
+        {
+            return Unauthorized(new { message = "Invalid authentication token." });
+        }
+
+        if (actor.Role != RoleIds.ItAdmin && actor.Role != RoleIds.Admin)
+        {
+            return Forbid();
+        }
+
+        if (actor.Role == RoleIds.Admin && request.Role <= RoleIds.Admin)
+        {
+            return StatusCode(
+                StatusCodes.Status403Forbidden,
+                new { message = "Admin can only create user accounts (role greater than 2)." }
+            );
+        }
+
         if (await userRepository.UsernameExistsAsync(request.Username, null, cancellationToken))
         {
             return Conflict(new { message = "Username is already taken." });
@@ -47,9 +93,13 @@ public sealed class UserController(IUserRepositroy userRepository) : ControllerB
             return BadRequest(new { message = $"Role with id {request.Role} does not exist." });
         }
 
-        var actorUserId = GetCurrentUserId();
-        var created = await userRepository.CreateAsync(request, actorUserId, cancellationToken);
+        var (resolvedTenantId, errorResult) = await ResolveTenantForCreateAsync(actor, request, cancellationToken);
+        if (errorResult is not null)
+        {
+            return errorResult;
+        }
 
+        var created = await userRepository.CreateAsync(request, actor.Id, resolvedTenantId, cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
@@ -59,10 +109,35 @@ public sealed class UserController(IUserRepositroy userRepository) : ControllerB
         [FromBody] UpdateUserRequest request,
         CancellationToken cancellationToken)
     {
+        var actor = await GetCurrentActorAsync(cancellationToken);
+        if (actor is null)
+        {
+            return Unauthorized(new { message = "Invalid authentication token." });
+        }
+
         var existing = await userRepository.GetByIdAsync(id, cancellationToken);
         if (existing is null)
         {
             return NotFound(new { message = $"User with id {id} was not found." });
+        }
+
+        if (actor.Role != RoleIds.ItAdmin)
+        {
+            if (actor.Role != RoleIds.Admin
+                || actor.TenantId == Guid.Empty
+                || existing.TenantId != actor.TenantId
+                || existing.Role <= RoleIds.Admin)
+            {
+                return Forbid();
+            }
+
+            if (request.Role <= RoleIds.Admin)
+            {
+                return StatusCode(
+                    StatusCodes.Status403Forbidden,
+                    new { message = "Admin can only manage user accounts (role greater than 2)." }
+                );
+            }
         }
 
         if (await userRepository.UsernameExistsAsync(request.Username, id, cancellationToken))
@@ -75,8 +150,13 @@ public sealed class UserController(IUserRepositroy userRepository) : ControllerB
             return BadRequest(new { message = $"Role with id {request.Role} does not exist." });
         }
 
-        var actorUserId = GetCurrentUserId();
-        var updated = await userRepository.UpdateAsync(id, request, actorUserId, cancellationToken);
+        var (resolvedTenantId, errorResult) = await ResolveTenantForUpdateAsync(actor, existing, request, cancellationToken);
+        if (errorResult is not null)
+        {
+            return errorResult;
+        }
+
+        var updated = await userRepository.UpdateAsync(id, request, actor.Id, resolvedTenantId, cancellationToken);
         if (updated is null)
         {
             return NotFound(new { message = $"User with id {id} was not found." });
@@ -88,6 +168,29 @@ public sealed class UserController(IUserRepositroy userRepository) : ControllerB
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
+        var actor = await GetCurrentActorAsync(cancellationToken);
+        if (actor is null)
+        {
+            return Unauthorized(new { message = "Invalid authentication token." });
+        }
+
+        var existing = await userRepository.GetByIdAsync(id, cancellationToken);
+        if (existing is null)
+        {
+            return NotFound(new { message = $"User with id {id} was not found." });
+        }
+
+        if (actor.Role != RoleIds.ItAdmin)
+        {
+            if (actor.Role != RoleIds.Admin
+                || actor.TenantId == Guid.Empty
+                || existing.TenantId != actor.TenantId
+                || existing.Role <= RoleIds.Admin)
+            {
+                return Forbid();
+            }
+        }
+
         var deleted = await userRepository.DeleteAsync(id, cancellationToken);
         if (!deleted)
         {
@@ -97,11 +200,94 @@ public sealed class UserController(IUserRepositroy userRepository) : ControllerB
         return NoContent();
     }
 
-    private int? GetCurrentUserId()
+    private async Task<(Guid TenantId, ActionResult? Error)> ResolveTenantForCreateAsync(
+        UserMst actor,
+        CreateUserRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (actor.Role == RoleIds.ItAdmin)
+        {
+            if (request.Role == RoleIds.ItAdmin)
+            {
+                return (Guid.Empty, null);
+            }
+
+            if (request.Role == RoleIds.Admin)
+            {
+                return (Guid.NewGuid(), null);
+            }
+
+            if (!request.TenantId.HasValue || request.TenantId.Value == Guid.Empty)
+            {
+                return (Guid.Empty, BadRequest(new { message = "TenantId is required when IT Admin creates a user account." }));
+            }
+
+            if (!await userRepository.TenantExistsAsync(request.TenantId.Value, cancellationToken))
+            {
+                return (Guid.Empty, BadRequest(new { message = $"Tenant with id {request.TenantId.Value} does not exist." }));
+            }
+
+            return (request.TenantId.Value, null);
+        }
+
+        if (actor.TenantId == Guid.Empty)
+        {
+            return (Guid.Empty, BadRequest(new { message = "Current admin account does not have a tenant_id assigned." }));
+        }
+
+        return (actor.TenantId, null);
+    }
+
+    private async Task<(Guid TenantId, ActionResult? Error)> ResolveTenantForUpdateAsync(
+        UserMst actor,
+        UserResponseDto existing,
+        UpdateUserRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (actor.Role == RoleIds.ItAdmin)
+        {
+            if (request.Role == RoleIds.ItAdmin)
+            {
+                return (Guid.Empty, null);
+            }
+
+            if (request.Role == RoleIds.Admin)
+            {
+                var tenantId = existing.TenantId == Guid.Empty ? Guid.NewGuid() : existing.TenantId;
+                return (tenantId, null);
+            }
+
+            var targetTenantId = request.TenantId.HasValue && request.TenantId.Value != Guid.Empty
+                ? request.TenantId.Value
+                : existing.TenantId;
+            if (targetTenantId == Guid.Empty)
+            {
+                return (Guid.Empty, BadRequest(new { message = "TenantId is required for user accounts." }));
+            }
+
+            if (request.TenantId.HasValue
+                && request.TenantId.Value != Guid.Empty
+                && !await userRepository.TenantExistsAsync(request.TenantId.Value, cancellationToken))
+            {
+                return (Guid.Empty, BadRequest(new { message = $"Tenant with id {request.TenantId.Value} does not exist." }));
+            }
+
+            return (targetTenantId, null);
+        }
+
+        return (actor.TenantId, null);
+    }
+
+    private async Task<UserMst?> GetCurrentActorAsync(CancellationToken cancellationToken)
     {
         var claim = User.FindFirstValue(ClaimTypes.NameIdentifier)
             ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
 
-        return int.TryParse(claim, out var userId) ? userId : null;
+        if (!int.TryParse(claim, out var userId))
+        {
+            return null;
+        }
+
+        return await userRepository.GetEntityByIdAsync(userId, cancellationToken);
     }
 }

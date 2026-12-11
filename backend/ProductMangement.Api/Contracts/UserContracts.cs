@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using ProductMangement.Api.Models;
 
 namespace ProductMangement.Api.Contracts;
 
@@ -7,7 +8,8 @@ public sealed record UserListItemDto(
     string Username,
     string? Email,
     string Role,
-    DateTime CreatedAtUtc
+    DateTime CreatedAtUtc,
+    Guid TenantId = default
 );
 
 public sealed record UserResponseDto(
@@ -18,6 +20,7 @@ public sealed record UserResponseDto(
     string? EmailId,
     int Role,
     string? RoleName,
+    Guid TenantId,
     int? CreatedBy,
     DateTime CreatedDate,
     int? UpdatedBy,
@@ -42,7 +45,8 @@ public sealed record CreateUserRequest(
     [MaxLength(256)]
     string? EmailId = null,
     [Range(1, int.MaxValue, ErrorMessage = "A valid Role id is required.")]
-    int Role = 2,
+    int Role = RoleIds.User,
+    Guid? TenantId = null,
     int? CreatedBy = null
 );
 
@@ -63,6 +67,7 @@ public sealed record UpdateUserRequest(
     [MaxLength(256)]
     string? EmailId = null,
     [Range(1, int.MaxValue, ErrorMessage = "A valid Role id is required.")]
-    int Role = 2,
+    int Role = RoleIds.User,
+    Guid? TenantId = null,
     int? UpdatedBy = null
 );

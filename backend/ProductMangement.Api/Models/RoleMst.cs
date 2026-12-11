@@ -3,6 +3,13 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ProductMangement.Api.Models;
 
+public static class RoleIds
+{
+    public const int ItAdmin = 1;
+    public const int Admin = 2;
+    public const int User = 3;
+}
+
 [Table("role_mst")]
 public sealed class RoleMst
 {

@@ -32,6 +32,7 @@ export interface CreateUserRequest {
   emailId?: string | null;
   role: number;
   createdBy?: number | null;
+  tenantId?: any;
 }
 
 export interface UpdateUserRequest {

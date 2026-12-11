@@ -12,30 +12,13 @@ public static class DatabaseInitializer
 
         await dbContext.Database.EnsureCreatedAsync(cancellationToken);
 
-        var adminRole = await dbContext.Roles
-            .FirstOrDefaultAsync(r => r.RoleName == "Admin", cancellationToken);
-        if (adminRole is null)
+        if (!await dbContext.Roles.AnyAsync(cancellationToken))
         {
-            adminRole = new RoleMst
-            {
-                RoleName = "Admin",
-            };
-            dbContext.Roles.Add(adminRole);
-        }
-
-        var userRole = await dbContext.Roles
-            .FirstOrDefaultAsync(r => r.RoleName == "User", cancellationToken);
-        if (userRole is null)
-        {
-            userRole = new RoleMst
-            {
-                RoleName = "User",
-            };
-            dbContext.Roles.Add(userRole);
-        }
-
-        if (dbContext.ChangeTracker.HasChanges())
-        {
+            dbContext.Roles.AddRange(
+                new RoleMst { RoleName = "IT Admin" },
+                new RoleMst { RoleName = "Admin" },
+                new RoleMst { RoleName = "User" }
+            );
             await dbContext.SaveChangesAsync(cancellationToken);
         }
 
@@ -44,7 +27,11 @@ public static class DatabaseInitializer
             return;
         }
 
-        var now = DateTime.UtcNow;
+        var itAdminRoleId = await dbContext.Roles
+            .OrderBy(r => r.Id)
+            .Select(r => (int?)r.Id)
+            .FirstOrDefaultAsync(r => r == RoleIds.ItAdmin, cancellationToken)
+            ?? await dbContext.Roles.OrderBy(r => r.Id).Select(r => r.Id).FirstAsync(cancellationToken);
 
         var admin = new UserMst
         {
@@ -53,12 +40,13 @@ public static class DatabaseInitializer
             FullName = "System Administrator",
             PhoneNo = "9999999999",
             EmailId = "admin@productmangement.local",
-            Role = adminRole.Id,
+            Role = itAdminRoleId,
+            TenantId = Guid.Empty,
             CreatedBy = null,
-            CreatedDate = now,
+            CreatedDate = DateTime.UtcNow,
         };
 
-        dbContext.UserMsts.AddRange(admin);
+        dbContext.UserMsts.Add(admin);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 }

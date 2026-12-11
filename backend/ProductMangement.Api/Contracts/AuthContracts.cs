@@ -25,7 +25,8 @@ public sealed record RegisterRequest(
     [MaxLength(150)]
     string? FullName = null,
     [MaxLength(20)]
-    string? PhoneNo = null
+    string? PhoneNo = null,
+    Guid? TenantId = null
 );
 
 public sealed record UserProfileDto(
@@ -34,6 +35,7 @@ public sealed record UserProfileDto(
     string? Email,
     string Role,
     int RoleId,
+    Guid TenantId = default,
     string? FullName = null,
     string? PhoneNo = null
 );

@@ -41,6 +41,8 @@ type AddUserField =
 })
 export class AddUser implements OnInit {
   localStorageData = JSON.parse(localStorage.getItem('pm_current_user') || '{}');
+  roleId = this.localStorageData.roleId;
+  tenantId = this.localStorageData.tenantId;
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly usersService = inject(UsersService);
@@ -110,6 +112,7 @@ export class AddUser implements OnInit {
         emailId: trimmedEmail || null,
         role: Number(role),
         createdBy,
+        tenantId: this.roleId !== 1 ? this.tenantId : null,
       })
       .pipe(
         takeUntilDestroyed(this.destroyRef),

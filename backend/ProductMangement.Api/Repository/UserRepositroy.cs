@@ -8,11 +8,21 @@ namespace ProductMangement.Api.Repository;
 
 public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
 {
-    public async Task<IReadOnlyList<UserResponseDto>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<UserResponseDto>> GetAllAsync(
+        Guid? tenantId = null,
+        CancellationToken cancellationToken = default)
     {
-        return await dbContext.UserMsts
+        var query = dbContext.UserMsts
             .AsNoTracking()
             .Include(u => u.RoleNavigation)
+            .AsQueryable();
+
+        if (tenantId.HasValue)
+        {
+            query = query.Where(u => u.TenantId == tenantId.Value);
+        }
+
+        return await query
             .OrderBy(u => u.Id)
             .Select(u => MapToResponseDto(u))
             .ToListAsync(cancellationToken);
@@ -90,9 +100,20 @@ public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<bool> TenantExistsAsync(Guid tenantId, CancellationToken cancellationToken = default)
+    {
+        if (tenantId == Guid.Empty)
+        {
+            return false;
+        }
+
+        return await dbContext.UserMsts.AnyAsync(u => u.TenantId == tenantId, cancellationToken);
+    }
+
     public async Task<UserResponseDto> CreateAsync(
         CreateUserRequest request,
         int? actorUserId = null,
+        Guid? resolvedTenantId = null,
         CancellationToken cancellationToken = default)
     {
         var user = new UserMst
@@ -103,6 +124,7 @@ public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
             PhoneNo = NormalizeOptional(request.PhoneNo),
             EmailId = NormalizeOptional(request.EmailId),
             Role = request.Role,
+            TenantId = resolvedTenantId ?? Guid.Empty,
             CreatedBy = request.CreatedBy ?? actorUserId,
             CreatedDate = DateTime.UtcNow,
         };
@@ -117,6 +139,7 @@ public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
         int id,
         UpdateUserRequest request,
         int? actorUserId = null,
+        Guid? resolvedTenantId = null,
         CancellationToken cancellationToken = default)
     {
         var user = await dbContext.UserMsts
@@ -132,6 +155,7 @@ public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
         user.PhoneNo = NormalizeOptional(request.PhoneNo);
         user.EmailId = NormalizeOptional(request.EmailId);
         user.Role = request.Role;
+        user.TenantId = resolvedTenantId ?? Guid.Empty;
         user.UpdatedBy = request.UpdatedBy ?? actorUserId;
         user.UpdatedDate = DateTime.UtcNow;
 
@@ -169,6 +193,7 @@ public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
             EmailId: user.EmailId,
             Role: user.Role,
             RoleName: user.RoleNavigation?.RoleName,
+            TenantId: user.TenantId,
             CreatedBy: user.CreatedBy,
             CreatedDate: user.CreatedDate,
             UpdatedBy: user.UpdatedBy,

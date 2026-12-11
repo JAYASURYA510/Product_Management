@@ -46,7 +46,7 @@ public sealed class AuthController(
             return Conflict(new { message = "Username is already taken." });
         }
 
-        var defaultRoleId = await userRepository.GetRoleIdByNameAsync("User", cancellationToken) ?? 2;
+        var defaultRoleId = await userRepository.GetRoleIdByNameAsync("User", cancellationToken) ?? RoleIds.User;
         var createRequest = new CreateUserRequest(
             Username: request.Username.Trim(),
             Password: request.Password,
@@ -55,10 +55,11 @@ public sealed class AuthController(
                 : request.FullName.Trim(),
             PhoneNo: request.PhoneNo,
             EmailId: request.Email,
-            Role: defaultRoleId
+            Role: defaultRoleId,
+            TenantId: request.TenantId
         );
 
-        var created = await userRepository.CreateAsync(createRequest, null, cancellationToken);
+        var created = await userRepository.CreateAsync(createRequest, null, request.TenantId, cancellationToken);
         var user = await userRepository.GetEntityByIdAsync(created.Id, cancellationToken);
         if (user is null)
         {
@@ -94,9 +95,10 @@ public sealed class AuthController(
             Username: user.Username,
             Email: user.EmailId,
             Role: user.RoleName ?? user.Role.ToString(),
+            RoleId: user.Role,
+            TenantId: user.TenantId,
             FullName: user.FullName,
-            PhoneNo: user.PhoneNo,
-            RoleId: user.Role
+            PhoneNo: user.PhoneNo
         ));
     }
 
@@ -114,9 +116,10 @@ public sealed class AuthController(
                 Username: user.Username,
                 Email: user.EmailId,
                 Role: roleName,
+                RoleId: user.Role,
+                TenantId: user.TenantId,
                 FullName: user.FullName,
-                PhoneNo: user.PhoneNo,
-                RoleId: user.Role
+                PhoneNo: user.PhoneNo
             )
         );
     }
