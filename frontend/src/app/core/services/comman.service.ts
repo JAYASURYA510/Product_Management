@@ -15,6 +15,10 @@ export class CommanService {
     return this.http.get<any[]>(this.env.buildApiUrl(url));
   }
 
+  getById<T = any>(url: string): Observable<T> {
+    return this.http.get<T>(this.env.buildApiUrl(url));
+  }
+
   create(url: string, data: any): Observable<any> {
     return this.http.post<any>(this.env.buildApiUrl(url), data);
   }

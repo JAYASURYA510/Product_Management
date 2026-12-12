@@ -1,6 +1,29 @@
 <header class="navbar">
   <div class="navbar-inner">
     <div class="navbar-left">
+      <button
+        type="button"
+        class="sidebar-toggle"
+        (click)="onToggleSidebar()"
+        aria-label="Toggle sidebar"
+        [attr.aria-expanded]="isSidebarOpen()"
+      >
+        <svg
+          class="sidebar-toggle-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+
       <a class="brand" routerLink="/users">
         <svg class="lotus-icon" viewBox="0 0 80 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M40 6C34.5 14.5 33.5 24.5 40 35C46.5 24.5 45.5 14.5 40 6Z" fill="currentColor" />
@@ -15,71 +38,34 @@
       </a>
     </div>
 
-    <nav class="nav-links" aria-label="Main navigation">
-      <a
-        class="nav-btn"
-        routerLink="/users"
-        routerLinkActive="nav-btn--active"
-        [routerLinkActiveOptions]="{ exact: true }"
-      >
-        User List
-      </a>
-      <a
-        class="nav-btn"
-        routerLink="/users/add"
-        routerLinkActive="nav-btn--active"
-      >
-        Add User
-      </a>
-    </nav>
-
     <div class="navbar-right">
       @if (currentUser(); as user) {
-        <div class="user-menu-wrap">
-          <button
-            type="button"
-            class="user-trigger"
-            (click)="toggleMenu()"
-            aria-haspopup="menu"
-            [attr.aria-expanded]="isMenuOpen()"
-          >
-            <span class="user-avatar" aria-hidden="true">
-              {{ user.username.charAt(0).toUpperCase() }}
-            </span>
-            <span class="user-name">{{ user.username }}</span>
-            <svg
-              class="chevron"
-              [class.chevron--open]="isMenuOpen()"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </button>
+      <div class="user-menu-wrap">
+        <button type="button" class="user-trigger" (click)="toggleMenu()" aria-haspopup="menu"
+          [attr.aria-expanded]="isMenuOpen()">
+          <span class="user-avatar" aria-hidden="true">
+            {{ user.username.charAt(0).toUpperCase() }}
+          </span>
+          <span class="user-name">{{ user.username }}</span>
+          <svg class="chevron" [class.chevron--open]="isMenuOpen()" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
 
-          @if (isMenuOpen()) {
-            <div class="user-popup" role="menu" aria-label="User account menu">
-              <div class="popup-profile">
-                <span class="popup-username">{{ user.username }}</span>
-                <span class="popup-role">{{ user.role }}</span>
-              </div>
-              <div class="popup-divider" aria-hidden="true"></div>
-              <button
-                type="button"
-                class="popup-signout"
-                role="menuitem"
-                (click)="signOut()"
-              >
-                Sign out
-              </button>
-            </div>
-          }
+        @if (isMenuOpen()) {
+        <div class="user-popup" role="menu" aria-label="User account menu">
+          <div class="popup-profile">
+            <span class="popup-username">{{ user.username }}</span>
+            <span class="popup-role">{{ user.role }}</span>
+          </div>
+          <div class="popup-divider" aria-hidden="true"></div>
+          <button type="button" class="popup-signout" role="menuitem" (click)="signOut()">
+            Sign out
+          </button>
         </div>
+        }
+      </div>
       }
     </div>
   </div>

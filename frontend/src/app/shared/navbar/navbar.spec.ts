@@ -41,20 +41,21 @@ describe('Navbar', () => {
     localStorage.clear();
   });
 
-  it('should render centered User List and Add User navigation links', () => {
+  it('should not render User List or Add User links and should emit toggleSidebar when toggle button is clicked', () => {
     const fixture = TestBed.createComponent(Navbar);
+    const toggleSpy = vi.fn();
+    fixture.componentInstance.toggleSidebar.subscribe(toggleSpy);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
 
-    const links = Array.from(compiled.querySelectorAll('nav a')).map((a) => ({
-      text: a.textContent?.trim(),
-      href: a.getAttribute('href'),
-    }));
+    expect(compiled.querySelectorAll('nav a').length).toBe(0);
 
-    expect(links).toEqual([
-      { text: 'User List', href: '/users' },
-      { text: 'Add User', href: '/users/add' },
-    ]);
+    const toggleBtn = compiled.querySelector<HTMLButtonElement>('.sidebar-toggle')!;
+    expect(toggleBtn).toBeTruthy();
+    expect(toggleBtn.getAttribute('aria-expanded')).toBe('true');
+
+    toggleBtn.click();
+    expect(toggleSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should open user popup when username is clicked and sign out from popup', () => {

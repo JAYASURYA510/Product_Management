@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
 import { Login } from './features/login/login';
 import { PageAccess } from './features/page-access/page-access';
+import { ProductManagement } from './features/product-management/product-management';
 import { AddUser } from './features/users/add-user';
 import { UserList } from './features/users/user-list';
 
@@ -34,6 +35,12 @@ export const routes: Routes = [
     component: PageAccess,
     canActivate: [authGuard],
     title: 'Page Access · ProductMangement',
+  },
+  {
+    path: 'product-management',
+    component: ProductManagement,
+    canActivate: [authGuard],
+    title: 'Product Management · ProductMangement',
   },
   {
     path: '**',

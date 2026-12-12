@@ -1,0 +1,1235 @@
+<main class="pm-list-page">
+  <section class="pm-list-card pm-catalog-card" aria-labelledby="product-management-heading">
+    <header class="pm-list-header">
+      <div>
+        <h1 id="product-management-heading" class="pm-list-title">Product Management</h1>
+        <p class="pm-list-subtitle">
+          Manage categories, sub categories, products, and inventory stock
+        </p>
+      </div>
+
+      <button type="button" class="pm-pill-btn" (click)="openAddModal()">
+        {{ getAddButtonLabel() }}
+      </button>
+    </header>
+
+    <div class="pm-tabs" role="tablist" aria-label="Product management modules">
+      @for (tab of tabs; track tab.id) {
+        <button
+          type="button"
+          role="tab"
+          class="pm-tab-btn"
+          [class.pm-tab-btn--active]="activeTab() === tab.id"
+          [attr.aria-selected]="activeTab() === tab.id"
+          (click)="selectTab(tab.id)"
+        >
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+
+    <div class="pm-filters-bar">
+      <div class="pm-search-pill">
+        <span class="pm-search-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </span>
+        <label class="sr-only" for="pm-search-input">Search records</label>
+        <input
+          id="pm-search-input"
+          type="search"
+          [placeholder]="getSearchPlaceholder()"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+        />
+      </div>
+
+      @if (activeTab() === 'subcategory') {
+        <div class="pm-filter-select">
+          <ng-select
+            class="pm-select"
+            [items]="activeCategories()"
+            bindLabel="categoryName"
+            bindValue="id"
+            [clearable]="true"
+            placeholder="All Categories"
+            [ngModel]="subCategoryFilterCategoryId()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="onSubCategoryFilterChange($event)"
+            aria-label="Filter by category"
+          ></ng-select>
+        </div>
+      }
+
+      @if (activeTab() === 'product') {
+        <div class="pm-filter-select">
+          <ng-select
+            class="pm-select"
+            [items]="activeCategories()"
+            bindLabel="categoryName"
+            bindValue="id"
+            [clearable]="true"
+            placeholder="All Categories"
+            [ngModel]="productFilterCategoryId()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="onProductCategoryFilterChange($event)"
+            aria-label="Filter by category"
+          ></ng-select>
+        </div>
+
+        <div class="pm-filter-select">
+          <ng-select
+            class="pm-select"
+            [items]="productFilterSubCategories()"
+            bindLabel="subCategoryName"
+            bindValue="id"
+            [clearable]="true"
+            placeholder="All Sub Categories"
+            [ngModel]="productFilterSubCategoryId()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="onProductSubCategoryFilterChange($event)"
+            aria-label="Filter by sub category"
+          ></ng-select>
+        </div>
+      }
+
+      @if (activeTab() === 'stock') {
+        <div class="pm-filter-select">
+          <ng-select
+            class="pm-select"
+            [items]="activeProducts()"
+            bindLabel="productName"
+            bindValue="id"
+            [clearable]="true"
+            placeholder="All Products"
+            [ngModel]="stockFilterProductId()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="onStockProductFilterChange($event)"
+            aria-label="Filter by product"
+          ></ng-select>
+        </div>
+      }
+
+      <div class="pm-filter-select pm-filter-select--status">
+        <ng-select
+          class="pm-select"
+          [items]="statusOptions"
+          bindLabel="label"
+          bindValue="id"
+          [clearable]="false"
+          [searchable]="false"
+          [ngModel]="statusFilter()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="onStatusFilterChange($event)"
+          aria-label="Filter by status"
+        ></ng-select>
+      </div>
+
+      <button
+        type="button"
+        class="pm-pill-btn pm-pill-btn--secondary"
+        (click)="refreshCurrentTab()"
+        [disabled]="isLoading()"
+      >
+        {{ isLoading() ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
+
+    @if (actionNotice(); as notice) {
+      <div class="pm-action-notice" role="status" aria-live="polite">
+        <span>{{ notice }}</span>
+        <button
+          type="button"
+          class="pm-notice-close-btn"
+          aria-label="Dismiss notice"
+          (click)="dismissNotice()"
+        >
+          &times;
+        </button>
+      </div>
+    }
+
+    @if (loadError(); as err) {
+      <div class="pm-state-box pm-state-box--error" role="alert">
+        <p>{{ err }}</p>
+        <button type="button" class="pm-pill-btn" (click)="refreshCurrentTab()">Try again</button>
+      </div>
+    } @else if (isLoading()) {
+      <div class="pm-state-box" role="status" aria-live="polite">
+        <p>Loading records...</p>
+      </div>
+    } @else {
+      <!-- Category Master Tab -->
+      @if (activeTab() === 'category') {
+        @if (filteredCategories().length === 0) {
+          <div class="pm-state-box" role="status">
+            <p>No category records match your current search or filter.</p>
+          </div>
+        } @else {
+          <div class="pm-table-wrap">
+            <table
+              mat-table
+              [dataSource]="filteredCategories()"
+              class="pm-table"
+              aria-label="Category Master table"
+            >
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>Category Name</th>
+                <td mat-cell *matCellDef="let row">
+                  <span class="pm-cell-title">{{ row.categoryName }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="description">
+                <th mat-header-cell *matHeaderCellDef>Description</th>
+                <td mat-cell *matCellDef="let row" class="pm-muted">
+                  {{ row.description || '—' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="displayOrder">
+                <th mat-header-cell *matHeaderCellDef>Order</th>
+                <td mat-cell *matCellDef="let row">{{ row.displayOrder }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let row">
+                  <span
+                    class="pm-badge"
+                    [class.pm-badge--active]="row.isActive"
+                    [class.pm-badge--deleted]="!row.isActive"
+                  >
+                    {{ row.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="created">
+                <th mat-header-cell *matHeaderCellDef>Created</th>
+                <td mat-cell *matCellDef="let row" class="pm-muted">
+                  {{ row.createdDate | date: 'mediumDate' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef class="pm-actions-col pm-actions-col--wide">
+                  Actions
+                </th>
+                <td mat-cell *matCellDef="let row" class="pm-actions-col pm-actions-col--wide">
+                  <div class="pm-action-buttons">
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="pm-action-btn pm-action-btn--view"
+                      title="View category"
+                      [attr.aria-label]="'View ' + row.categoryName"
+                      (click)="openViewCategory(row)"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="pm-action-btn pm-action-btn--edit"
+                      title="Edit category"
+                      [attr.aria-label]="'Edit ' + row.categoryName"
+                      (click)="openEditCategory(row)"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                      </svg>
+                    </button>
+                    @if (row.isActive) {
+                      <button
+                        type="button"
+                        mat-icon-button
+                        class="pm-action-btn pm-action-btn--delete"
+                        title="Deactivate category"
+                        [attr.aria-label]="'Delete ' + row.categoryName"
+                        (click)="openDeleteModal('category', row.id, row.categoryName)"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 6h18" />
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        </svg>
+                      </button>
+                    }
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="categoryColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: categoryColumns"></tr>
+            </table>
+          </div>
+        }
+      }
+
+      <!-- Sub Category Master Tab -->
+      @if (activeTab() === 'subcategory') {
+        @if (filteredSubCategories().length === 0) {
+          <div class="pm-state-box" role="status">
+            <p>No sub category records match your current search or filter.</p>
+          </div>
+        } @else {
+          <div class="pm-table-wrap">
+            <table
+              mat-table
+              [dataSource]="filteredSubCategories()"
+              class="pm-table"
+              aria-label="Sub Category Master table"
+            >
+              <ng-container matColumnDef="code">
+                <th mat-header-cell *matHeaderCellDef>Code</th>
+                <td mat-cell *matCellDef="let row" class="pm-code-cell">
+                  {{ row.subCategoryCode || '—' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>Sub Category</th>
+                <td mat-cell *matCellDef="let row">
+                  <span class="pm-cell-title">{{ row.subCategoryName }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="category">
+                <th mat-header-cell *matHeaderCellDef>Category</th>
+                <td mat-cell *matCellDef="let row">{{ row.categoryName || '—' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="displayOrder">
+                <th mat-header-cell *matHeaderCellDef>Order</th>
+                <td mat-cell *matCellDef="let row">{{ row.displayOrder }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let row">
+                  <span
+                    class="pm-badge"
+                    [class.pm-badge--active]="row.isActive"
+                    [class.pm-badge--deleted]="!row.isActive"
+                  >
+                    {{ row.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef class="pm-actions-col pm-actions-col--wide">
+                  Actions
+                </th>
+                <td mat-cell *matCellDef="let row" class="pm-actions-col pm-actions-col--wide">
+                  <div class="pm-action-buttons">
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="pm-action-btn pm-action-btn--view"
+                      title="View sub category"
+                      [attr.aria-label]="'View ' + row.subCategoryName"
+                      (click)="openViewSubCategory(row)"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="pm-action-btn pm-action-btn--edit"
+                      title="Edit sub category"
+                      [attr.aria-label]="'Edit ' + row.subCategoryName"
+                      (click)="openEditSubCategory(row)"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                      </svg>
+                    </button>
+                    @if (row.isActive) {
+                      <button
+                        type="button"
+                        mat-icon-button
+                        class="pm-action-btn pm-action-btn--delete"
+                        title="Deactivate sub category"
+                        [attr.aria-label]="'Delete ' + row.subCategoryName"
+                        (click)="openDeleteModal('subcategory', row.id, row.subCategoryName)"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 6h18" />
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        </svg>
+                      </button>
+                    }
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="subCategoryColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: subCategoryColumns"></tr>
+            </table>
+          </div>
+        }
+      }
+
+      <!-- Product Master Tab -->
+      @if (activeTab() === 'product') {
+        @if (filteredProducts().length === 0) {
+          <div class="pm-state-box" role="status">
+            <p>No product records match your current search or filter.</p>
+          </div>
+        } @else {
+          <div class="pm-table-wrap">
+            <table
+              mat-table
+              [dataSource]="filteredProducts()"
+              class="pm-table"
+              aria-label="Product Master table"
+            >
+              <ng-container matColumnDef="code">
+                <th mat-header-cell *matHeaderCellDef>Code</th>
+                <td mat-cell *matCellDef="let row" class="pm-code-cell">
+                  {{ row.productCode || '—' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>Product Name</th>
+                <td mat-cell *matCellDef="let row">
+                  <span class="pm-cell-title">{{ row.productName }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="category">
+                <th mat-header-cell *matHeaderCellDef>Category</th>
+                <td mat-cell *matCellDef="let row">{{ row.categoryName || '—' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="subCategory">
+                <th mat-header-cell *matHeaderCellDef>Sub Category</th>
+                <td mat-cell *matCellDef="let row">{{ row.subCategoryName || '—' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="brand">
+                <th mat-header-cell *matHeaderCellDef>Brand</th>
+                <td mat-cell *matCellDef="let row" class="pm-muted">
+                  {{ row.brandName || '—' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let row">
+                  <span
+                    class="pm-badge"
+                    [class.pm-badge--active]="row.isActive"
+                    [class.pm-badge--deleted]="!row.isActive"
+                  >
+                    {{ row.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef class="pm-actions-col pm-actions-col--wide">
+                  Actions
+                </th>
+                <td mat-cell *matCellDef="let row" class="pm-actions-col pm-actions-col--wide">
+                  <div class="pm-action-buttons">
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="pm-action-btn pm-action-btn--view"
+                      title="View product"
+                      [attr.aria-label]="'View ' + row.productName"
+                      (click)="openViewProduct(row)"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="pm-action-btn pm-action-btn--edit"
+                      title="Edit product"
+                      [attr.aria-label]="'Edit ' + row.productName"
+                      (click)="openEditProduct(row)"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                      </svg>
+                    </button>
+                    @if (row.isActive) {
+                      <button
+                        type="button"
+                        mat-icon-button
+                        class="pm-action-btn pm-action-btn--delete"
+                        title="Deactivate product"
+                        [attr.aria-label]="'Delete ' + row.productName"
+                        (click)="openDeleteModal('product', row.id, row.productName)"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 6h18" />
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        </svg>
+                      </button>
+                    }
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="productColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: productColumns"></tr>
+            </table>
+          </div>
+        }
+      }
+
+      <!-- Product Stock Tab -->
+      @if (activeTab() === 'stock') {
+        @if (filteredStocks().length === 0) {
+          <div class="pm-state-box" role="status">
+            <p>No product stock records match your current search or filter.</p>
+          </div>
+        } @else {
+          <div class="pm-table-wrap">
+            <table
+              mat-table
+              [dataSource]="filteredStocks()"
+              class="pm-table"
+              aria-label="Product Stock table"
+            >
+              <ng-container matColumnDef="product">
+                <th mat-header-cell *matHeaderCellDef>Product</th>
+                <td mat-cell *matCellDef="let row">
+                  <div class="pm-stock-product">
+                    <span class="pm-cell-title">
+                      {{ row.productName || ('Product #' + row.productId) }}
+                    </span>
+                    <span class="pm-code-sub">{{ row.productCode || '—' }}</span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="qty">
+                <th mat-header-cell *matHeaderCellDef>Quantity</th>
+                <td mat-cell *matCellDef="let row">{{ row.qty }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="unit">
+                <th mat-header-cell *matHeaderCellDef>Unit</th>
+                <td mat-cell *matCellDef="let row" class="pm-muted">{{ row.unit || '—' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="price">
+                <th mat-header-cell *matHeaderCellDef>Price</th>
+                <td mat-cell *matCellDef="let row">{{ row.price | currency: 'USD' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="total">
+                <th mat-header-cell *matHeaderCellDef>Stock Total</th>
+                <td mat-cell *matCellDef="let row" class="pm-total-cell">
+                  {{ row.total | currency: 'USD' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let row">
+                  <span
+                    class="pm-badge"
+                    [class.pm-badge--active]="row.isActive"
+                    [class.pm-badge--deleted]="!row.isActive"
+                  >
+                    {{ row.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef class="pm-actions-col pm-actions-col--wide">
+                  Actions
+                </th>
+                <td mat-cell *matCellDef="let row" class="pm-actions-col pm-actions-col--wide">
+                  <div class="pm-action-buttons">
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="pm-action-btn pm-action-btn--view"
+                      title="View stock"
+                      [attr.aria-label]="'View stock for ' + (row.productName || row.productId)"
+                      (click)="openViewStock(row)"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="pm-action-btn pm-action-btn--edit"
+                      title="Edit stock"
+                      [attr.aria-label]="'Edit stock for ' + (row.productName || row.productId)"
+                      (click)="openEditStock(row)"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                      </svg>
+                    </button>
+                    @if (row.isActive) {
+                      <button
+                        type="button"
+                        mat-icon-button
+                        class="pm-action-btn pm-action-btn--delete"
+                        title="Deactivate stock"
+                        [attr.aria-label]="'Delete stock for ' + (row.productName || row.productId)"
+                        (click)="openDeleteModal('stock', row.id, (row.productName || 'Product') + ' stock')"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 6h18" />
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        </svg>
+                      </button>
+                    }
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="stockColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: stockColumns"></tr>
+            </table>
+          </div>
+
+          <div class="pm-stock-summary">
+            <span>Active Stock Value (Visible)</span>
+            <strong>{{ activeInventoryTotal() | currency: 'USD' }}</strong>
+          </div>
+        }
+      }
+    }
+  </section>
+</main>
+
+<!-- Add / Edit Modal -->
+@if (formModal(); as modal) {
+  <div class="pm-modal-backdrop" role="presentation" (click)="closeFormModal()">
+    <section
+      class="pm-modal-card pm-catalog-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pm-form-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="pm-modal-header">
+        <h2 id="pm-form-modal-title" class="pm-modal-title">{{ getModalTitle(modal) }}</h2>
+        <button
+          type="button"
+          class="pm-modal-close"
+          aria-label="Close dialog"
+          (click)="closeFormModal()"
+        >
+          &times;
+        </button>
+      </header>
+
+      @if (isModalLoading()) {
+        <p class="pm-modal-copy" role="status">Loading details...</p>
+      } @else {
+        @if (modalError(); as err) {
+          <p class="pm-modal-banner" role="alert">{{ err }}</p>
+        }
+
+        @switch (modal.tab) {
+          @case ('category') {
+            <form class="pm-modal-form" [formGroup]="categoryForm" (ngSubmit)="onSaveForm()" novalidate>
+              <div class="pm-modal-field">
+                <label for="cat-name">Category Name</label>
+                <input
+                  id="cat-name"
+                  type="text"
+                  placeholder="e.g. Electronics"
+                  formControlName="categoryName"
+                  [attr.aria-invalid]="hasFormError(categoryForm, 'categoryName')"
+                />
+                @if (hasFormError(categoryForm, 'categoryName', 'required')) {
+                  <p class="pm-modal-error" role="alert">Category name is required.</p>
+                } @else if (hasFormError(categoryForm, 'categoryName', 'maxlength')) {
+                  <p class="pm-modal-error" role="alert">Maximum 100 characters allowed.</p>
+                }
+              </div>
+
+              <div class="pm-modal-grid">
+                <div class="pm-modal-field">
+                  <label for="cat-order">Display Order</label>
+                  <input
+                    id="cat-order"
+                    type="number"
+                    min="0"
+                    step="1"
+                    formControlName="displayOrder"
+                    [attr.aria-invalid]="hasFormError(categoryForm, 'displayOrder')"
+                  />
+                  @if (hasFormError(categoryForm, 'displayOrder', 'min')) {
+                    <p class="pm-modal-error" role="alert">Display order must be 0 or greater.</p>
+                  }
+                </div>
+
+                <div class="pm-modal-field">
+                  <label for="cat-status">Status</label>
+                  <ng-select
+                    class="pm-select"
+                    labelForId="cat-status"
+                    [items]="activeFieldOptions"
+                    bindLabel="label"
+                    bindValue="value"
+                    [clearable]="false"
+                    [searchable]="false"
+                    formControlName="isActive"
+                  ></ng-select>
+                </div>
+              </div>
+
+              <div class="pm-modal-field">
+                <label for="cat-desc">Description</label>
+                <input
+                  id="cat-desc"
+                  type="text"
+                  placeholder="Optional description"
+                  formControlName="description"
+                  [attr.aria-invalid]="hasFormError(categoryForm, 'description')"
+                />
+                @if (hasFormError(categoryForm, 'description', 'maxlength')) {
+                  <p class="pm-modal-error" role="alert">Maximum 255 characters allowed.</p>
+                }
+              </div>
+
+              <div class="pm-modal-actions">
+                <button
+                  type="button"
+                  class="pm-btn pm-btn--secondary"
+                  [disabled]="isSaving()"
+                  (click)="closeFormModal()"
+                >
+                  Cancel
+                </button>
+                <button type="submit" class="pm-btn pm-btn--primary" [disabled]="isSaving()">
+                  {{ isSaving() ? 'Saving...' : modal.mode === 'add' ? 'Create Category' : 'Save Changes' }}
+                </button>
+              </div>
+            </form>
+          }
+
+          @case ('subcategory') {
+            <form class="pm-modal-form" [formGroup]="subCategoryForm" (ngSubmit)="onSaveForm()" novalidate>
+              <div class="pm-modal-grid">
+                <div class="pm-modal-field">
+                  <label for="subcat-category">Category</label>
+                  <ng-select
+                    class="pm-select"
+                    labelForId="subcat-category"
+                    [items]="activeCategories()"
+                    bindLabel="categoryName"
+                    bindValue="id"
+                    [clearable]="false"
+                    placeholder="Select category"
+                    formControlName="categoryId"
+                    [attr.aria-invalid]="hasFormError(subCategoryForm, 'categoryId')"
+                  ></ng-select>
+                  @if (hasFormError(subCategoryForm, 'categoryId', 'required')) {
+                    <p class="pm-modal-error" role="alert">Category is required.</p>
+                  }
+                </div>
+
+                <div class="pm-modal-field">
+                  <label for="subcat-code">Sub Category Code</label>
+                  <input
+                    id="subcat-code"
+                    type="text"
+                    placeholder="e.g. SUB-001 (optional)"
+                    formControlName="subCategoryCode"
+                    [attr.aria-invalid]="hasFormError(subCategoryForm, 'subCategoryCode')"
+                  />
+                  @if (hasFormError(subCategoryForm, 'subCategoryCode', 'maxlength')) {
+                    <p class="pm-modal-error" role="alert">Maximum 30 characters allowed.</p>
+                  }
+                </div>
+              </div>
+
+              <div class="pm-modal-field">
+                <label for="subcat-name">Sub Category Name</label>
+                <input
+                  id="subcat-name"
+                  type="text"
+                  placeholder="e.g. Keyboards & Mice"
+                  formControlName="subCategoryName"
+                  [attr.aria-invalid]="hasFormError(subCategoryForm, 'subCategoryName')"
+                />
+                @if (hasFormError(subCategoryForm, 'subCategoryName', 'required')) {
+                  <p class="pm-modal-error" role="alert">Sub category name is required.</p>
+                } @else if (hasFormError(subCategoryForm, 'subCategoryName', 'maxlength')) {
+                  <p class="pm-modal-error" role="alert">Maximum 100 characters allowed.</p>
+                }
+              </div>
+
+              <div class="pm-modal-grid">
+                <div class="pm-modal-field">
+                  <label for="subcat-order">Display Order</label>
+                  <input
+                    id="subcat-order"
+                    type="number"
+                    min="0"
+                    step="1"
+                    formControlName="displayOrder"
+                    [attr.aria-invalid]="hasFormError(subCategoryForm, 'displayOrder')"
+                  />
+                  @if (hasFormError(subCategoryForm, 'displayOrder', 'min')) {
+                    <p class="pm-modal-error" role="alert">Display order must be 0 or greater.</p>
+                  }
+                </div>
+
+                <div class="pm-modal-field">
+                  <label for="subcat-status">Status</label>
+                  <ng-select
+                    class="pm-select"
+                    labelForId="subcat-status"
+                    [items]="activeFieldOptions"
+                    bindLabel="label"
+                    bindValue="value"
+                    [clearable]="false"
+                    [searchable]="false"
+                    formControlName="isActive"
+                  ></ng-select>
+                </div>
+              </div>
+
+              <div class="pm-modal-field">
+                <label for="subcat-desc">Description</label>
+                <input
+                  id="subcat-desc"
+                  type="text"
+                  placeholder="Optional description"
+                  formControlName="description"
+                />
+              </div>
+
+              <div class="pm-modal-actions">
+                <button
+                  type="button"
+                  class="pm-btn pm-btn--secondary"
+                  [disabled]="isSaving()"
+                  (click)="closeFormModal()"
+                >
+                  Cancel
+                </button>
+                <button type="submit" class="pm-btn pm-btn--primary" [disabled]="isSaving()">
+                  {{ isSaving() ? 'Saving...' : modal.mode === 'add' ? 'Create Sub Category' : 'Save Changes' }}
+                </button>
+              </div>
+            </form>
+          }
+
+          @case ('product') {
+            <form class="pm-modal-form" [formGroup]="productForm" (ngSubmit)="onSaveForm()" novalidate>
+              <div class="pm-modal-grid">
+                <div class="pm-modal-field">
+                  <label for="prod-name">Product Name</label>
+                  <input
+                    id="prod-name"
+                    type="text"
+                    placeholder="e.g. Wireless Keyboard"
+                    formControlName="productName"
+                    [attr.aria-invalid]="hasFormError(productForm, 'productName')"
+                  />
+                  @if (hasFormError(productForm, 'productName', 'required')) {
+                    <p class="pm-modal-error" role="alert">Product name is required.</p>
+                  } @else if (hasFormError(productForm, 'productName', 'maxlength')) {
+                    <p class="pm-modal-error" role="alert">Maximum 50 characters allowed.</p>
+                  }
+                </div>
+
+                <div class="pm-modal-field">
+                  <label for="prod-code">Product Code</label>
+                  <input
+                    id="prod-code"
+                    type="text"
+                    placeholder="e.g. PRD-001"
+                    formControlName="productCode"
+                    [attr.aria-invalid]="hasFormError(productForm, 'productCode')"
+                  />
+                  @if (hasFormError(productForm, 'productCode', 'maxlength')) {
+                    <p class="pm-modal-error" role="alert">Maximum 50 characters allowed.</p>
+                  }
+                </div>
+              </div>
+
+              <div class="pm-modal-grid">
+                <div class="pm-modal-field">
+                  <label for="prod-category">Category</label>
+                  <ng-select
+                    class="pm-select"
+                    labelForId="prod-category"
+                    [items]="activeCategories()"
+                    bindLabel="categoryName"
+                    bindValue="id"
+                    [clearable]="false"
+                    placeholder="Select category"
+                    formControlName="categoryId"
+                    [attr.aria-invalid]="hasFormError(productForm, 'categoryId')"
+                  ></ng-select>
+                  @if (hasFormError(productForm, 'categoryId', 'required')) {
+                    <p class="pm-modal-error" role="alert">Category is required.</p>
+                  }
+                </div>
+
+                <div class="pm-modal-field">
+                  <label for="prod-subcategory">Sub Category</label>
+                  <ng-select
+                    class="pm-select"
+                    labelForId="prod-subcategory"
+                    [items]="productFormSubCategories()"
+                    bindLabel="subCategoryName"
+                    bindValue="id"
+                    [clearable]="false"
+                    [loading]="isSubCategoriesLoading()"
+                    [placeholder]="
+                      productForm.controls.categoryId.value === null
+                        ? 'Select category first'
+                        : 'Select sub category'
+                    "
+                    formControlName="subCategoryId"
+                    [attr.aria-invalid]="hasFormError(productForm, 'subCategoryId')"
+                  ></ng-select>
+                  @if (hasFormError(productForm, 'subCategoryId', 'required')) {
+                    <p class="pm-modal-error" role="alert">Sub category is required.</p>
+                  }
+                </div>
+              </div>
+
+              <div class="pm-modal-grid">
+                <div class="pm-modal-field">
+                  <label for="prod-brand">Brand Name</label>
+                  <input
+                    id="prod-brand"
+                    type="text"
+                    placeholder="Optional brand"
+                    formControlName="brandName"
+                    [attr.aria-invalid]="hasFormError(productForm, 'brandName')"
+                  />
+                </div>
+
+                <div class="pm-modal-field">
+                  <label for="prod-type">Product Type</label>
+                  <input
+                    id="prod-type"
+                    type="text"
+                    placeholder="Optional type"
+                    formControlName="productType"
+                    [attr.aria-invalid]="hasFormError(productForm, 'productType')"
+                  />
+                </div>
+              </div>
+
+              <div class="pm-modal-grid">
+                <div class="pm-modal-field">
+                  <label for="prod-status">Status</label>
+                  <ng-select
+                    class="pm-select"
+                    labelForId="prod-status"
+                    [items]="activeFieldOptions"
+                    bindLabel="label"
+                    bindValue="value"
+                    [clearable]="false"
+                    [searchable]="false"
+                    formControlName="isActive"
+                  ></ng-select>
+                </div>
+
+                <div class="pm-modal-field">
+                  <label for="prod-desc">Description</label>
+                  <input
+                    id="prod-desc"
+                    type="text"
+                    placeholder="Optional description"
+                    formControlName="description"
+                  />
+                </div>
+              </div>
+
+              <div class="pm-modal-actions">
+                <button
+                  type="button"
+                  class="pm-btn pm-btn--secondary"
+                  [disabled]="isSaving()"
+                  (click)="closeFormModal()"
+                >
+                  Cancel
+                </button>
+                <button type="submit" class="pm-btn pm-btn--primary" [disabled]="isSaving()">
+                  {{ isSaving() ? 'Saving...' : modal.mode === 'add' ? 'Create Product' : 'Save Changes' }}
+                </button>
+              </div>
+            </form>
+          }
+
+          @case ('stock') {
+            <form class="pm-modal-form" [formGroup]="stockForm" (ngSubmit)="onSaveForm()" novalidate>
+              <div class="pm-modal-field">
+                <label for="stock-product">Product</label>
+                <ng-select
+                  class="pm-select"
+                  labelForId="stock-product"
+                  [items]="activeProducts()"
+                  bindLabel="productName"
+                  bindValue="id"
+                  [clearable]="false"
+                  placeholder="Select product"
+                  formControlName="productId"
+                  [attr.aria-invalid]="hasFormError(stockForm, 'productId')"
+                ></ng-select>
+                @if (hasFormError(stockForm, 'productId', 'required')) {
+                  <p class="pm-modal-error" role="alert">Product selection is required.</p>
+                }
+              </div>
+
+              <div class="pm-modal-grid">
+                <div class="pm-modal-field">
+                  <label for="stock-qty">Quantity</label>
+                  <input
+                    id="stock-qty"
+                    type="number"
+                    min="0"
+                    step="any"
+                    formControlName="qty"
+                    [attr.aria-invalid]="hasFormError(stockForm, 'qty')"
+                  />
+                  @if (hasFormError(stockForm, 'qty', 'required')) {
+                    <p class="pm-modal-error" role="alert">Quantity is required.</p>
+                  } @else if (hasFormError(stockForm, 'qty', 'min')) {
+                    <p class="pm-modal-error" role="alert">Quantity must be 0 or greater.</p>
+                  }
+                </div>
+
+                <div class="pm-modal-field">
+                  <label for="stock-price">Price</label>
+                  <input
+                    id="stock-price"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    formControlName="price"
+                    [attr.aria-invalid]="hasFormError(stockForm, 'price')"
+                  />
+                  @if (hasFormError(stockForm, 'price', 'required')) {
+                    <p class="pm-modal-error" role="alert">Price is required.</p>
+                  } @else if (hasFormError(stockForm, 'price', 'min')) {
+                    <p class="pm-modal-error" role="alert">Price must be 0 or greater.</p>
+                  }
+                </div>
+              </div>
+
+              <div class="pm-modal-grid">
+                <div class="pm-modal-field">
+                  <label for="stock-total">Stock Total (Qty × Price)</label>
+                  <input
+                    id="stock-total"
+                    type="text"
+                    class="pm-readonly-total"
+                    formControlName="total"
+                    readonly
+                  />
+                </div>
+
+                <div class="pm-modal-field">
+                  <label for="stock-unit">Unit</label>
+                  <input
+                    id="stock-unit"
+                    type="text"
+                    placeholder="pcs, kg, box"
+                    formControlName="unit"
+                  />
+                </div>
+              </div>
+
+              <div class="pm-modal-grid">
+                <div class="pm-modal-field">
+                  <label for="stock-status">Status</label>
+                  <ng-select
+                    class="pm-select"
+                    labelForId="stock-status"
+                    [items]="activeFieldOptions"
+                    bindLabel="label"
+                    bindValue="value"
+                    [clearable]="false"
+                    [searchable]="false"
+                    formControlName="isActive"
+                  ></ng-select>
+                </div>
+
+                <div class="pm-modal-field">
+                  <label for="stock-remarks">Remarks</label>
+                  <input
+                    id="stock-remarks"
+                    type="text"
+                    placeholder="Optional remarks"
+                    formControlName="remarks"
+                  />
+                </div>
+              </div>
+
+              <div class="pm-modal-actions">
+                <button
+                  type="button"
+                  class="pm-btn pm-btn--secondary"
+                  [disabled]="isSaving()"
+                  (click)="closeFormModal()"
+                >
+                  Cancel
+                </button>
+                <button type="submit" class="pm-btn pm-btn--primary" [disabled]="isSaving()">
+                  {{ isSaving() ? 'Saving...' : modal.mode === 'add' ? 'Create Stock' : 'Save Changes' }}
+                </button>
+              </div>
+            </form>
+          }
+        }
+      }
+    </section>
+  </div>
+}
+
+<!-- View Modal -->
+@if (viewModal(); as detail) {
+  <div class="pm-modal-backdrop" role="presentation" (click)="closeViewModal()">
+    <section
+      class="pm-modal-card pm-catalog-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pm-view-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="pm-modal-header">
+        <h2 id="pm-view-modal-title" class="pm-modal-title">{{ detail.title }}</h2>
+        <button
+          type="button"
+          class="pm-modal-close"
+          aria-label="Close view dialog"
+          (click)="closeViewModal()"
+        >
+          &times;
+        </button>
+      </header>
+
+      @if (isModalLoading()) {
+        <p class="pm-modal-copy" role="status">Loading details...</p>
+      } @else if (modalError(); as err) {
+        <p class="pm-modal-banner" role="alert">{{ err }}</p>
+      } @else {
+        <dl class="pm-detail-grid">
+          @for (field of detail.fields; track field.label) {
+            <div class="pm-detail-item">
+              <dt>{{ field.label }}</dt>
+              <dd>{{ field.value }}</dd>
+            </div>
+          }
+        </dl>
+      }
+
+      <div class="pm-modal-actions">
+        <button type="button" class="pm-btn pm-btn--primary" (click)="closeViewModal()">
+          Close
+        </button>
+      </div>
+    </section>
+  </div>
+}
+
+<!-- Soft Delete Confirmation Modal -->
+@if (deleteModal(); as target) {
+  <div class="pm-modal-backdrop" role="presentation" (click)="closeDeleteModal()">
+    <section
+      class="pm-modal-card pm-modal-card--compact"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pm-delete-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="pm-modal-header">
+        <h2 id="pm-delete-modal-title" class="pm-modal-title">Confirm Deactivation</h2>
+        <button
+          type="button"
+          class="pm-modal-close"
+          aria-label="Close delete dialog"
+          (click)="closeDeleteModal()"
+        >
+          &times;
+        </button>
+      </header>
+
+      <p class="pm-modal-copy">
+        Are you sure you want to deactivate <strong>{{ target.label }}</strong>? You can view or
+        reactivate it later from the <strong>Inactive</strong> status filter.
+      </p>
+
+      @if (deleteError(); as err) {
+        <p class="pm-modal-banner" role="alert">{{ err }}</p>
+      }
+
+      <div class="pm-modal-actions">
+        <button
+          type="button"
+          class="pm-btn pm-btn--secondary"
+          [disabled]="isDeleting()"
+          (click)="closeDeleteModal()"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="pm-btn pm-btn--danger"
+          [disabled]="isDeleting()"
+          (click)="confirmSoftDelete()"
+        >
+          {{ isDeleting() ? 'Deactivating...' : 'Deactivate' }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

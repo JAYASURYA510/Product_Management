@@ -3,14 +3,16 @@ import {
   Component,
   ElementRef,
   inject,
+  input,
+  output,
   signal,
 } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink],
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,8 +26,15 @@ export class Navbar {
   private readonly router = inject(Router);
   private readonly hostRef = inject(ElementRef<HTMLElement>);
 
+  readonly isSidebarOpen = input<boolean>(true);
+  readonly toggleSidebar = output<void>();
+
   protected readonly currentUser = this.authService.currentUser;
   protected readonly isMenuOpen = signal(false);
+
+  protected onToggleSidebar(): void {
+    this.toggleSidebar.emit();
+  }
 
   protected toggleMenu(): void {
     this.isMenuOpen.update((open) => !open);

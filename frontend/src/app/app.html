@@ -1,7 +1,20 @@
 @if (isAuthenticated()) {
-<app-navbar />
+  <app-navbar
+    [isSidebarOpen]="isSidebarOpen()"
+    (toggleSidebar)="toggleSidebar()"
+  />
 }
-<router-outlet />
+<div class="app-shell">
+  @if (isAuthenticated()) {
+    <app-sidebar
+      [isOpen]="isSidebarOpen()"
+      (linkClicked)="closeSidebarOnMobile()"
+    />
+  }
+  <div class="app-main">
+    <router-outlet />
+  </div>
+</div>
 @if (isAuthenticated()) {
-<app-footer />
+  <app-footer />
 }
