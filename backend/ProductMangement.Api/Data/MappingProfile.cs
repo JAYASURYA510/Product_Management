@@ -9,6 +9,7 @@ public sealed class MappingProfile : Profile
     public MappingProfile()
     {
         CreateMap<MenuMst, MenuTypesDto>();
+        CreateMap<CompanyMst, CompanyDetailsDto>();
         CreateMap<CategoryMst, CategoryDto>();
         CreateMap<SubCategoryMst, SubCategoryDto>()
             .ForMember(

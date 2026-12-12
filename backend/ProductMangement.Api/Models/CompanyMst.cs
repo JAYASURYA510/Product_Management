@@ -51,4 +51,7 @@ public sealed class CompanyMst
 
     [Column("updated_date")]
     public DateTime? UpdatedDate { get; set; }
+
+    [Column("tenant_id")]
+    public Guid TenantId { get; set; } = Guid.Empty;
 }
