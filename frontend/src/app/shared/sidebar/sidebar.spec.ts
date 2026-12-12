@@ -43,4 +43,3 @@ describe('Sidebar', () => {
     expect(aside?.getAttribute('aria-hidden')).toBe('true');
   });
 });
-
