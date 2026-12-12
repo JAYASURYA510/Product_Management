@@ -5,6 +5,7 @@ namespace ProductMangement.Api.Data.DTOs
     public class CategoryDto
     {
         public int Id { get; set; }
+        public Guid TenantId { get; set; }
         public string CategoryName { get; set; } = string.Empty;
         public string? Description { get; set; }
         public int DisplayOrder { get; set; }
@@ -50,6 +51,7 @@ namespace ProductMangement.Api.Data.DTOs
     public class SubCategoryDto
     {
         public int Id { get; set; }
+        public Guid TenantId { get; set; }
         public int CategoryId { get; set; }
         public string? CategoryName { get; set; }
         public string? SubCategoryCode { get; set; }
@@ -110,6 +112,7 @@ namespace ProductMangement.Api.Data.DTOs
     public class ProductDto
     {
         public int Id { get; set; }
+        public Guid TenantId { get; set; }
         public string ProductName { get; set; } = string.Empty;
         public string? ProductCode { get; set; }
         public string? Description { get; set; }
@@ -183,6 +186,7 @@ namespace ProductMangement.Api.Data.DTOs
     public class ProductStockDto
     {
         public int Id { get; set; }
+        public Guid TenantId { get; set; }
         public int ProductId { get; set; }
         public string? ProductName { get; set; }
         public string? ProductCode { get; set; }

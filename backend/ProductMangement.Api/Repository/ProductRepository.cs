@@ -20,9 +20,11 @@ namespace ProductMangement.Api.Repository
 
         // -------------------- Category CRUD --------------------
 
-        public async Task<IReadOnlyList<CategoryDto>> GetCategoriesAsync(bool? isActive = true, CancellationToken cancellationToken = default)
+        public async Task<IReadOnlyList<CategoryDto>> GetCategoriesAsync(Guid tenantId, bool? isActive = true, CancellationToken cancellationToken = default)
         {
-            var query = context.CategoryMst.AsNoTracking();
+            var query = context.CategoryMst
+                .AsNoTracking()
+                .Where(c => c.TenantId == tenantId);
 
             if (isActive.HasValue)
             {
@@ -37,9 +39,11 @@ namespace ProductMangement.Api.Repository
             return mapper.Map<List<CategoryDto>>(categories);
         }
 
-        public async Task<CategoryDto?> GetCategoryByIdAsync(int id, bool? isActive = null, CancellationToken cancellationToken = default)
+        public async Task<CategoryDto?> GetCategoryByIdAsync(Guid tenantId, int id, bool? isActive = null, CancellationToken cancellationToken = default)
         {
-            var query = context.CategoryMst.AsNoTracking().Where(c => c.Id == id);
+            var query = context.CategoryMst
+                .AsNoTracking()
+                .Where(c => c.Id == id && c.TenantId == tenantId);
 
             if (isActive.HasValue)
             {
@@ -50,9 +54,9 @@ namespace ProductMangement.Api.Repository
             return category is null ? null : mapper.Map<CategoryDto>(category);
         }
 
-        public Task<bool> CategoryExistsAsync(int id, bool? isActive = null, CancellationToken cancellationToken = default)
+        public Task<bool> CategoryExistsAsync(Guid tenantId, int id, bool? isActive = null, CancellationToken cancellationToken = default)
         {
-            var query = context.CategoryMst.Where(c => c.Id == id);
+            var query = context.CategoryMst.Where(c => c.Id == id && c.TenantId == tenantId);
 
             if (isActive.HasValue)
             {
@@ -62,15 +66,17 @@ namespace ProductMangement.Api.Repository
             return query.AnyAsync(cancellationToken);
         }
 
-        public Task<bool> CategoryNameExistsAsync(string categoryName, int? excludeId = null, CancellationToken cancellationToken = default)
+        public Task<bool> CategoryNameExistsAsync(Guid tenantId, string categoryName, int? excludeId = null, CancellationToken cancellationToken = default)
         {
             var normalized = NormalizeKey(categoryName);
             return context.CategoryMst.AnyAsync(
-                c => c.CategoryName.ToLower() == normalized && (!excludeId.HasValue || c.Id != excludeId.Value),
+                c => c.TenantId == tenantId
+                    && c.CategoryName.ToLower() == normalized
+                    && (!excludeId.HasValue || c.Id != excludeId.Value),
                 cancellationToken);
         }
 
-        public async Task<CategoryDto> CreateCategoryAsync(CreateCategoryDto request, CancellationToken cancellationToken = default)
+        public async Task<CategoryDto> CreateCategoryAsync(Guid tenantId, CreateCategoryDto request, CancellationToken cancellationToken = default)
         {
             var category = new CategoryMst
             {
@@ -78,6 +84,7 @@ namespace ProductMangement.Api.Repository
                 Description = NormalizeOptional(request.Description),
                 DisplayOrder = request.DisplayOrder,
                 IsActive = request.IsActive,
+                TenantId = tenantId,
                 CreatedBy = request.CreatedBy,
                 CreatedDate = DateTime.UtcNow
             };
@@ -88,10 +95,10 @@ namespace ProductMangement.Api.Repository
             return mapper.Map<CategoryDto>(category);
         }
 
-        public async Task<CategoryDto?> UpdateCategoryAsync(int id, UpdateCategoryDto request, CancellationToken cancellationToken = default)
+        public async Task<CategoryDto?> UpdateCategoryAsync(Guid tenantId, int id, UpdateCategoryDto request, CancellationToken cancellationToken = default)
         {
             var category = await context.CategoryMst
-                .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+                .FirstOrDefaultAsync(c => c.Id == id && c.TenantId == tenantId, cancellationToken);
 
             if (category is null)
             {
@@ -110,10 +117,10 @@ namespace ProductMangement.Api.Repository
             return mapper.Map<CategoryDto>(category);
         }
 
-        public async Task<bool> SoftDeleteCategoryAsync(int id, int? updatedBy = null, CancellationToken cancellationToken = default)
+        public async Task<bool> SoftDeleteCategoryAsync(Guid tenantId, int id, int? updatedBy = null, CancellationToken cancellationToken = default)
         {
             var category = await context.CategoryMst
-                .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+                .FirstOrDefaultAsync(c => c.Id == id && c.TenantId == tenantId, cancellationToken);
 
             if (category is null)
             {
@@ -130,12 +137,12 @@ namespace ProductMangement.Api.Repository
 
         // -------------------- SubCategory CRUD --------------------
 
-        public async Task<IReadOnlyList<SubCategoryDto>> GetSubCategoriesAsync(bool? isActive = true, int? categoryId = null, CancellationToken cancellationToken = default)
+        public async Task<IReadOnlyList<SubCategoryDto>> GetSubCategoriesAsync(Guid tenantId, bool? isActive = true, int? categoryId = null, CancellationToken cancellationToken = default)
         {
             var query = context.SubCategoryMst
                 .AsNoTracking()
                 .Include(sc => sc.Category)
-                .AsQueryable();
+                .Where(sc => sc.TenantId == tenantId);
 
             if (isActive.HasValue)
             {
@@ -155,12 +162,12 @@ namespace ProductMangement.Api.Repository
             return mapper.Map<List<SubCategoryDto>>(subCategories);
         }
 
-        public async Task<SubCategoryDto?> GetSubCategoryByIdAsync(int id, bool? isActive = null, CancellationToken cancellationToken = default)
+        public async Task<SubCategoryDto?> GetSubCategoryByIdAsync(Guid tenantId, int id, bool? isActive = null, CancellationToken cancellationToken = default)
         {
             var query = context.SubCategoryMst
                 .AsNoTracking()
                 .Include(sc => sc.Category)
-                .Where(sc => sc.Id == id);
+                .Where(sc => sc.Id == id && sc.TenantId == tenantId);
 
             if (isActive.HasValue)
             {
@@ -171,27 +178,29 @@ namespace ProductMangement.Api.Repository
             return subCategory is null ? null : mapper.Map<SubCategoryDto>(subCategory);
         }
 
-        public Task<bool> SubCategoryNameExistsAsync(int categoryId, string subCategoryName, int? excludeId = null, CancellationToken cancellationToken = default)
+        public Task<bool> SubCategoryNameExistsAsync(Guid tenantId, int categoryId, string subCategoryName, int? excludeId = null, CancellationToken cancellationToken = default)
         {
             var normalized = NormalizeKey(subCategoryName);
             return context.SubCategoryMst.AnyAsync(
-                sc => sc.CategoryId == categoryId
+                sc => sc.TenantId == tenantId
+                    && sc.CategoryId == categoryId
                     && sc.SubCategoryName.ToLower() == normalized
                     && (!excludeId.HasValue || sc.Id != excludeId.Value),
                 cancellationToken);
         }
 
-        public Task<bool> SubCategoryCodeExistsAsync(string subCategoryCode, int? excludeId = null, CancellationToken cancellationToken = default)
+        public Task<bool> SubCategoryCodeExistsAsync(Guid tenantId, string subCategoryCode, int? excludeId = null, CancellationToken cancellationToken = default)
         {
             var normalized = NormalizeKey(subCategoryCode);
             return context.SubCategoryMst.AnyAsync(
-                sc => sc.SubCategoryCode != null
+                sc => sc.TenantId == tenantId
+                    && sc.SubCategoryCode != null
                     && sc.SubCategoryCode.ToLower() == normalized
                     && (!excludeId.HasValue || sc.Id != excludeId.Value),
                 cancellationToken);
         }
 
-        public async Task<SubCategoryDto> CreateSubCategoryAsync(CreateSubCategoryDto request, CancellationToken cancellationToken = default)
+        public async Task<SubCategoryDto> CreateSubCategoryAsync(Guid tenantId, CreateSubCategoryDto request, CancellationToken cancellationToken = default)
         {
             var subCategory = new SubCategoryMst
             {
@@ -201,6 +210,7 @@ namespace ProductMangement.Api.Repository
                 Description = NormalizeOptional(request.Description),
                 DisplayOrder = request.DisplayOrder,
                 IsActive = request.IsActive,
+                TenantId = tenantId,
                 CreatedBy = request.CreatedBy,
                 CreatedDate = DateTime.UtcNow
             };
@@ -208,13 +218,13 @@ namespace ProductMangement.Api.Repository
             context.SubCategoryMst.Add(subCategory);
             await context.SaveChangesAsync(cancellationToken);
 
-            return (await GetSubCategoryByIdAsync(subCategory.Id, cancellationToken: cancellationToken))!;
+            return (await GetSubCategoryByIdAsync(tenantId, subCategory.Id, cancellationToken: cancellationToken))!;
         }
 
-        public async Task<SubCategoryDto?> UpdateSubCategoryAsync(int id, UpdateSubCategoryDto request, CancellationToken cancellationToken = default)
+        public async Task<SubCategoryDto?> UpdateSubCategoryAsync(Guid tenantId, int id, UpdateSubCategoryDto request, CancellationToken cancellationToken = default)
         {
             var subCategory = await context.SubCategoryMst
-                .FirstOrDefaultAsync(sc => sc.Id == id, cancellationToken);
+                .FirstOrDefaultAsync(sc => sc.Id == id && sc.TenantId == tenantId, cancellationToken);
 
             if (subCategory is null)
             {
@@ -232,13 +242,13 @@ namespace ProductMangement.Api.Repository
 
             await context.SaveChangesAsync(cancellationToken);
 
-            return await GetSubCategoryByIdAsync(subCategory.Id, cancellationToken: cancellationToken);
+            return await GetSubCategoryByIdAsync(tenantId, subCategory.Id, cancellationToken: cancellationToken);
         }
 
-        public async Task<bool> SoftDeleteSubCategoryAsync(int id, int? updatedBy = null, CancellationToken cancellationToken = default)
+        public async Task<bool> SoftDeleteSubCategoryAsync(Guid tenantId, int id, int? updatedBy = null, CancellationToken cancellationToken = default)
         {
             var subCategory = await context.SubCategoryMst
-                .FirstOrDefaultAsync(sc => sc.Id == id, cancellationToken);
+                .FirstOrDefaultAsync(sc => sc.Id == id && sc.TenantId == tenantId, cancellationToken);
 
             if (subCategory is null)
             {
@@ -255,13 +265,13 @@ namespace ProductMangement.Api.Repository
 
         // -------------------- Product CRUD --------------------
 
-        public async Task<IReadOnlyList<ProductDto>> GetProductsAsync(bool? isActive = true, int? categoryId = null, int? subCategoryId = null, CancellationToken cancellationToken = default)
+        public async Task<IReadOnlyList<ProductDto>> GetProductsAsync(Guid tenantId, bool? isActive = true, int? categoryId = null, int? subCategoryId = null, CancellationToken cancellationToken = default)
         {
             var query = context.ProductMst
                 .AsNoTracking()
                 .Include(p => p.Category)
                 .Include(p => p.SubCategory)
-                .AsQueryable();
+                .Where(p => p.TenantId == tenantId);
 
             if (isActive.HasValue)
             {
@@ -286,13 +296,13 @@ namespace ProductMangement.Api.Repository
             return mapper.Map<List<ProductDto>>(products);
         }
 
-        public async Task<ProductDto?> GetProductByIdAsync(int id, bool? isActive = null, CancellationToken cancellationToken = default)
+        public async Task<ProductDto?> GetProductByIdAsync(Guid tenantId, int id, bool? isActive = null, CancellationToken cancellationToken = default)
         {
             var query = context.ProductMst
                 .AsNoTracking()
                 .Include(p => p.Category)
                 .Include(p => p.SubCategory)
-                .Where(p => p.Id == id);
+                .Where(p => p.Id == id && p.TenantId == tenantId);
 
             if (isActive.HasValue)
             {
@@ -303,9 +313,9 @@ namespace ProductMangement.Api.Repository
             return product is null ? null : mapper.Map<ProductDto>(product);
         }
 
-        public Task<bool> ProductExistsAsync(int id, bool? isActive = null, CancellationToken cancellationToken = default)
+        public Task<bool> ProductExistsAsync(Guid tenantId, int id, bool? isActive = null, CancellationToken cancellationToken = default)
         {
-            var query = context.ProductMst.Where(p => p.Id == id);
+            var query = context.ProductMst.Where(p => p.Id == id && p.TenantId == tenantId);
 
             if (isActive.HasValue)
             {
@@ -315,17 +325,18 @@ namespace ProductMangement.Api.Repository
             return query.AnyAsync(cancellationToken);
         }
 
-        public Task<bool> ProductCodeExistsAsync(string productCode, int? excludeId = null, CancellationToken cancellationToken = default)
+        public Task<bool> ProductCodeExistsAsync(Guid tenantId, string productCode, int? excludeId = null, CancellationToken cancellationToken = default)
         {
             var normalized = NormalizeKey(productCode);
             return context.ProductMst.AnyAsync(
-                p => p.ProductCode != null
+                p => p.TenantId == tenantId
+                    && p.ProductCode != null
                     && p.ProductCode.ToLower() == normalized
                     && (!excludeId.HasValue || p.Id != excludeId.Value),
                 cancellationToken);
         }
 
-        public async Task<ProductDto> CreateProductAsync(CreateProductDto request, CancellationToken cancellationToken = default)
+        public async Task<ProductDto> CreateProductAsync(Guid tenantId, CreateProductDto request, CancellationToken cancellationToken = default)
         {
             var product = new ProductMst
             {
@@ -337,6 +348,7 @@ namespace ProductMangement.Api.Repository
                 BrandName = NormalizeOptional(request.BrandName),
                 ProductType = NormalizeOptional(request.ProductType),
                 IsActive = request.IsActive,
+                TenantId = tenantId,
                 CreatedBy = request.CreatedBy,
                 CreatedDate = DateTime.UtcNow
             };
@@ -344,13 +356,13 @@ namespace ProductMangement.Api.Repository
             context.ProductMst.Add(product);
             await context.SaveChangesAsync(cancellationToken);
 
-            return (await GetProductByIdAsync(product.Id, cancellationToken: cancellationToken))!;
+            return (await GetProductByIdAsync(tenantId, product.Id, cancellationToken: cancellationToken))!;
         }
 
-        public async Task<ProductDto?> UpdateProductAsync(int id, UpdateProductDto request, CancellationToken cancellationToken = default)
+        public async Task<ProductDto?> UpdateProductAsync(Guid tenantId, int id, UpdateProductDto request, CancellationToken cancellationToken = default)
         {
             var product = await context.ProductMst
-                .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+                .FirstOrDefaultAsync(p => p.Id == id && p.TenantId == tenantId, cancellationToken);
 
             if (product is null)
             {
@@ -370,13 +382,13 @@ namespace ProductMangement.Api.Repository
 
             await context.SaveChangesAsync(cancellationToken);
 
-            return await GetProductByIdAsync(product.Id, cancellationToken: cancellationToken);
+            return await GetProductByIdAsync(tenantId, product.Id, cancellationToken: cancellationToken);
         }
 
-        public async Task<bool> SoftDeleteProductAsync(int id, int? updatedBy = null, CancellationToken cancellationToken = default)
+        public async Task<bool> SoftDeleteProductAsync(Guid tenantId, int id, int? updatedBy = null, CancellationToken cancellationToken = default)
         {
             var product = await context.ProductMst
-                .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+                .FirstOrDefaultAsync(p => p.Id == id && p.TenantId == tenantId, cancellationToken);
 
             if (product is null)
             {
@@ -393,12 +405,12 @@ namespace ProductMangement.Api.Repository
 
         // -------------------- ProductStock CRUD --------------------
 
-        public async Task<IReadOnlyList<ProductStockDto>> GetProductStocksAsync(bool? isActive = true, int? productId = null, CancellationToken cancellationToken = default)
+        public async Task<IReadOnlyList<ProductStockDto>> GetProductStocksAsync(Guid tenantId, bool? isActive = true, int? productId = null, CancellationToken cancellationToken = default)
         {
             var query = context.ProductStock
                 .AsNoTracking()
                 .Include(ps => ps.Product)
-                .AsQueryable();
+                .Where(ps => ps.TenantId == tenantId);
 
             if (isActive.HasValue)
             {
@@ -418,12 +430,12 @@ namespace ProductMangement.Api.Repository
             return mapper.Map<List<ProductStockDto>>(stocks);
         }
 
-        public async Task<ProductStockDto?> GetProductStockByIdAsync(int id, bool? isActive = null, CancellationToken cancellationToken = default)
+        public async Task<ProductStockDto?> GetProductStockByIdAsync(Guid tenantId, int id, bool? isActive = null, CancellationToken cancellationToken = default)
         {
             var query = context.ProductStock
                 .AsNoTracking()
                 .Include(ps => ps.Product)
-                .Where(ps => ps.Id == id);
+                .Where(ps => ps.Id == id && ps.TenantId == tenantId);
 
             if (isActive.HasValue)
             {
@@ -434,7 +446,7 @@ namespace ProductMangement.Api.Repository
             return stock is null ? null : mapper.Map<ProductStockDto>(stock);
         }
 
-        public async Task<ProductStockDto> CreateProductStockAsync(CreateProductStockDto request, CancellationToken cancellationToken = default)
+        public async Task<ProductStockDto> CreateProductStockAsync(Guid tenantId, CreateProductStockDto request, CancellationToken cancellationToken = default)
         {
             var stock = new ProductStock
             {
@@ -445,6 +457,7 @@ namespace ProductMangement.Api.Repository
                 Total = CalculateTotal(request.Qty, request.Price, request.Total),
                 Remarks = NormalizeOptional(request.Remarks),
                 IsActive = request.IsActive,
+                TenantId = tenantId,
                 CreatedBy = request.CreatedBy,
                 CreatedDate = DateTime.UtcNow
             };
@@ -452,13 +465,13 @@ namespace ProductMangement.Api.Repository
             context.ProductStock.Add(stock);
             await context.SaveChangesAsync(cancellationToken);
 
-            return (await GetProductStockByIdAsync(stock.Id, cancellationToken: cancellationToken))!;
+            return (await GetProductStockByIdAsync(tenantId, stock.Id, cancellationToken: cancellationToken))!;
         }
 
-        public async Task<ProductStockDto?> UpdateProductStockAsync(int id, UpdateProductStockDto request, CancellationToken cancellationToken = default)
+        public async Task<ProductStockDto?> UpdateProductStockAsync(Guid tenantId, int id, UpdateProductStockDto request, CancellationToken cancellationToken = default)
         {
             var stock = await context.ProductStock
-                .FirstOrDefaultAsync(ps => ps.Id == id, cancellationToken);
+                .FirstOrDefaultAsync(ps => ps.Id == id && ps.TenantId == tenantId, cancellationToken);
 
             if (stock is null)
             {
@@ -477,13 +490,13 @@ namespace ProductMangement.Api.Repository
 
             await context.SaveChangesAsync(cancellationToken);
 
-            return await GetProductStockByIdAsync(stock.Id, cancellationToken: cancellationToken);
+            return await GetProductStockByIdAsync(tenantId, stock.Id, cancellationToken: cancellationToken);
         }
 
-        public async Task<bool> SoftDeleteProductStockAsync(int id, int? updatedBy = null, CancellationToken cancellationToken = default)
+        public async Task<bool> SoftDeleteProductStockAsync(Guid tenantId, int id, int? updatedBy = null, CancellationToken cancellationToken = default)
         {
             var stock = await context.ProductStock
-                .FirstOrDefaultAsync(ps => ps.Id == id, cancellationToken);
+                .FirstOrDefaultAsync(ps => ps.Id == id && ps.TenantId == tenantId, cancellationToken);
 
             if (stock is null)
             {

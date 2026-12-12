@@ -9,7 +9,7 @@ public sealed record UserListItemDto(
     string? Email,
     string Role,
     DateTime CreatedAtUtc,
-    Guid TenantId = default
+    Guid TenantId
 );
 
 public sealed record UserResponseDto(

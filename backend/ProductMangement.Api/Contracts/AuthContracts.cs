@@ -35,7 +35,7 @@ public sealed record UserProfileDto(
     string? Email,
     string Role,
     int RoleId,
-    Guid TenantId = default,
+    Guid TenantId,
     string? FullName = null,
     string? PhoneNo = null
 );

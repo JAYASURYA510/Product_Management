@@ -37,6 +37,9 @@ public sealed class CategoryMst
 
     [Column("updated_date")]
     public DateTime? UpdatedDate { get; set; }
+    
+    [Column("tenant_id")]
+    public Guid TenantId { get; set; } = Guid.Empty;
 
     public ICollection<SubCategoryMst> SubCategories { get; set; } = new List<SubCategoryMst>();
     public ICollection<ProductMst> Products { get; set; } = new List<ProductMst>();

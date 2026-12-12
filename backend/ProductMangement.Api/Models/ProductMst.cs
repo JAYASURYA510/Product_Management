@@ -59,5 +59,8 @@ public sealed class ProductMst
     [Column("updated_date")]
     public DateTime? UpdatedDate { get; set; }
 
+    [Column("tenant_id")]
+    public Guid TenantId { get; set; } = Guid.Empty;
+
     public ICollection<ProductStock> ProductStocks { get; set; } = new List<ProductStock>();
 }
