@@ -42,6 +42,7 @@ public static class DatabaseInitializer
             EmailId = "admin@productmangement.local",
             Role = itAdminRoleId,
             TenantId = Guid.Empty,
+            IsActive = true,
             CreatedBy = null,
             CreatedDate = DateTime.UtcNow,
         };

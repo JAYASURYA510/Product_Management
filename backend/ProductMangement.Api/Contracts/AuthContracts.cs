@@ -36,6 +36,7 @@ public sealed record UserProfileDto(
     string Role,
     int RoleId,
     Guid TenantId,
+    bool IsActive = true,
     string? FullName = null,
     string? PhoneNo = null
 );

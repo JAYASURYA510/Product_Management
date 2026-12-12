@@ -21,15 +21,15 @@ public sealed class AuthController(
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
     {
-        var user = await userRepository.ValidateCredentialsAsync(
-            request.Username,
-            request.Password,
-            cancellationToken
-        );
-
-        if (user is null)
+        var user = await userRepository.GetByUsernameAsync(request.Username, cancellationToken);
+        if (user is null || string.IsNullOrEmpty(request.Password) || !BCrypt.Net.BCrypt.Verify(request.Password, user.Password))
         {
             return Unauthorized(new { message = "Invalid username or password." });
+        }
+
+        if (!user.IsActive)
+        {
+            return Unauthorized(new { message = "User account is inactive. Please contact administrator." });
         }
 
         return Ok(BuildAuthResponse(user));
@@ -84,10 +84,10 @@ public sealed class AuthController(
             return Unauthorized(new { message = "Invalid authentication token." });
         }
 
-        var user = await userRepository.GetByIdAsync(userId, cancellationToken);
-        if (user is null)
+        var user = await userRepository.GetByIdAsync(userId, null, cancellationToken);
+        if (user is null || !user.IsActive)
         {
-            return Unauthorized(new { message = "User account was not found." });
+            return Unauthorized(new { message = "User account was not found or is inactive." });
         }
 
         return Ok(new UserProfileDto(
@@ -97,6 +97,7 @@ public sealed class AuthController(
             Role: user.RoleName ?? user.Role.ToString(),
             RoleId: user.Role,
             TenantId: user.TenantId,
+            IsActive: user.IsActive,
             FullName: user.FullName,
             PhoneNo: user.PhoneNo
         ));
@@ -118,6 +119,7 @@ public sealed class AuthController(
                 Role: roleName,
                 RoleId: user.Role,
                 TenantId: user.TenantId,
+                IsActive: user.IsActive,
                 FullName: user.FullName,
                 PhoneNo: user.PhoneNo
             )

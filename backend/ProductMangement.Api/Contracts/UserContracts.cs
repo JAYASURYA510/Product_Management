@@ -9,7 +9,8 @@ public sealed record UserListItemDto(
     string? Email,
     string Role,
     DateTime CreatedAtUtc,
-    Guid TenantId
+    Guid TenantId,
+    bool IsActive = true
 );
 
 public sealed record UserResponseDto(
@@ -21,6 +22,7 @@ public sealed record UserResponseDto(
     int Role,
     string? RoleName,
     Guid TenantId,
+    bool IsActive,
     int? CreatedBy,
     DateTime CreatedDate,
     int? UpdatedBy,
@@ -47,6 +49,7 @@ public sealed record CreateUserRequest(
     [Range(1, int.MaxValue, ErrorMessage = "A valid Role id is required.")]
     int Role = RoleIds.User,
     Guid? TenantId = null,
+    bool IsActive = true,
     int? CreatedBy = null
 );
 
@@ -69,5 +72,6 @@ public sealed record UpdateUserRequest(
     [Range(1, int.MaxValue, ErrorMessage = "A valid Role id is required.")]
     int Role = RoleIds.User,
     Guid? TenantId = null,
+    bool IsActive = true,
     int? UpdatedBy = null
 );

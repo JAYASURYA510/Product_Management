@@ -15,7 +15,10 @@ public sealed class UserController(IUserRepositroy userRepository) : ControllerB
 {
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<UserResponseDto>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<UserResponseDto>>> GetAll(CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<UserResponseDto>>> GetAll(
+        [FromQuery] bool? isActive = true,
+        [FromQuery] bool includeAll = false,
+        CancellationToken cancellationToken = default)
     {
         var actor = await GetCurrentActorAsync(cancellationToken);
         if (actor is null)
@@ -23,9 +26,11 @@ public sealed class UserController(IUserRepositroy userRepository) : ControllerB
             return Unauthorized(new { message = "Invalid authentication token." });
         }
 
+        var statusFilter = includeAll ? null : isActive;
+
         if (actor.Role == RoleIds.ItAdmin)
         {
-            return Ok(await userRepository.GetAllAsync(null, cancellationToken));
+            return Ok(await userRepository.GetAllAsync(null, statusFilter, cancellationToken));
         }
 
         if (actor.TenantId == Guid.Empty)
@@ -33,11 +38,14 @@ public sealed class UserController(IUserRepositroy userRepository) : ControllerB
             return Ok(Array.Empty<UserResponseDto>());
         }
 
-        return Ok(await userRepository.GetAllAsync(actor.TenantId, cancellationToken));
+        return Ok(await userRepository.GetAllAsync(actor.TenantId, statusFilter, cancellationToken));
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<UserResponseDto>> GetById(int id, CancellationToken cancellationToken)
+    public async Task<ActionResult<UserResponseDto>> GetById(
+        int id,
+        [FromQuery] bool? isActive = null,
+        CancellationToken cancellationToken = default)
     {
         var actor = await GetCurrentActorAsync(cancellationToken);
         if (actor is null)
@@ -45,7 +53,7 @@ public sealed class UserController(IUserRepositroy userRepository) : ControllerB
             return Unauthorized(new { message = "Invalid authentication token." });
         }
 
-        var user = await userRepository.GetByIdAsync(id, cancellationToken);
+        var user = await userRepository.GetByIdAsync(id, isActive, cancellationToken);
         if (user is null)
         {
             return NotFound(new { message = $"User with id {id} was not found." });
@@ -115,7 +123,7 @@ public sealed class UserController(IUserRepositroy userRepository) : ControllerB
             return Unauthorized(new { message = "Invalid authentication token." });
         }
 
-        var existing = await userRepository.GetByIdAsync(id, cancellationToken);
+        var existing = await userRepository.GetByIdAsync(id, null, cancellationToken);
         if (existing is null)
         {
             return NotFound(new { message = $"User with id {id} was not found." });
@@ -174,7 +182,7 @@ public sealed class UserController(IUserRepositroy userRepository) : ControllerB
             return Unauthorized(new { message = "Invalid authentication token." });
         }
 
-        var existing = await userRepository.GetByIdAsync(id, cancellationToken);
+        var existing = await userRepository.GetByIdAsync(id, null, cancellationToken);
         if (existing is null)
         {
             return NotFound(new { message = $"User with id {id} was not found." });
@@ -191,13 +199,13 @@ public sealed class UserController(IUserRepositroy userRepository) : ControllerB
             }
         }
 
-        var deleted = await userRepository.DeleteAsync(id, cancellationToken);
-        if (!deleted)
+        var deactivated = await userRepository.DeleteAsync(id, actor.Id, cancellationToken);
+        if (!deactivated)
         {
             return NotFound(new { message = $"User with id {id} was not found." });
         }
 
-        return NoContent();
+        return Ok(new { message = $"User with id {id} deactivated successfully." });
     }
 
     private async Task<(Guid TenantId, ActionResult? Error)> ResolveTenantForCreateAsync(
@@ -288,6 +296,7 @@ public sealed class UserController(IUserRepositroy userRepository) : ControllerB
             return null;
         }
 
-        return await userRepository.GetEntityByIdAsync(userId, cancellationToken);
+        var actor = await userRepository.GetEntityByIdAsync(userId, cancellationToken);
+        return actor is { IsActive: true } ? actor : null;
     }
 }

@@ -31,6 +31,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.Property(u => u.EmailId).HasMaxLength(256);
             entity.Property(u => u.Role).IsRequired();
             entity.Property(u => u.TenantId).HasDefaultValue(Guid.Empty);
+            entity.Property(u => u.IsActive).HasDefaultValue(true);
             entity.HasIndex(u => u.Username).IsUnique();
             entity.HasIndex(u => u.TenantId);
 

@@ -44,6 +44,9 @@ public sealed class UserMst
     [Column("tenant_id")]
     public Guid TenantId { get; set; } = Guid.Empty;
 
+    [Column("is_active")]
+    public bool IsActive { get; set; } = true;
+
     [Column("created_by")]
     public int? CreatedBy { get; set; }
 

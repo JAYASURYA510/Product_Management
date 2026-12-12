@@ -296,6 +296,27 @@
             </div>
           </div>
 
+          <div class="pm-toggle-row">
+            <label class="pm-toggle-control" for="edit-active">
+              <input
+                id="edit-active"
+                type="checkbox"
+                class="pm-toggle-input"
+                role="switch"
+                formControlName="isActive"
+                [attr.aria-checked]="editForm.controls.isActive.value"
+              />
+              <span class="pm-toggle-switch" aria-hidden="true">
+                <span class="pm-toggle-thumb"></span>
+              </span>
+              <span
+                class="pm-toggle-state"
+                [class.pm-toggle-state--inactive]="!editForm.controls.isActive.value"
+              >
+                {{ editForm.controls.isActive.value ? 'Active' : 'Inactive' }}
+              </span>
+            </label>
+          </div>
 
           <div class="pm-modal-actions">
             <button

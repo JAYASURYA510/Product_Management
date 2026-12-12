@@ -798,3 +798,72 @@ ng-select.pm-select {
     align-items: stretch;
   }
 }
+
+/* Shared compact toggle switch */
+.pm-toggle-row {
+  display: flex;
+  align-items: center;
+  padding: 2px 6px;
+}
+
+.pm-toggle-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pm-toggle-state {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #2f372e;
+
+  &--inactive {
+    color: #6e766b;
+  }
+}
+
+.pm-toggle-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+}
+
+.pm-toggle-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 24px;
+  padding: 2px;
+  border-radius: 9999px;
+  background-color: #adb6aa;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.pm-toggle-input:focus-visible + .pm-toggle-switch {
+  box-shadow: 0 0 0 3px rgba(102, 128, 101, 0.22);
+}
+
+.pm-toggle-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(42, 54, 41, 0.28);
+  transition: transform 0.2s ease;
+}
+
+.pm-toggle-input:checked + .pm-toggle-switch {
+  background-color: #668065;
+
+  .pm-toggle-thumb {
+    transform: translateX(20px);
+  }
+}

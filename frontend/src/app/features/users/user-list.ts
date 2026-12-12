@@ -22,7 +22,14 @@ import { CommanService } from '../../core/services/comman.service';
 
 const PHONE_PATTERN = /^[0-9+\-\s()]{7,20}$/;
 
-type EditUserField = 'username' | 'fullName' | 'phoneNo' | 'emailId' | 'role' | 'password';
+type EditUserField =
+  | 'username'
+  | 'fullName'
+  | 'phoneNo'
+  | 'emailId'
+  | 'role'
+  | 'password'
+  | 'isActive';
 
 export interface RoleOption {
   id: number;
@@ -46,6 +53,7 @@ export interface RoleOption {
 export class UserList implements OnInit {
   protected readonly unsubscribe$ = new Subject<void>();
   localStorageData = JSON.parse(localStorage.getItem('pm_current_user') || '{}');
+  roleId = this.localStorageData.roleId;
   private readonly fb = inject(FormBuilder);
   private readonly usersService = inject(UsersService);
   private readonly authService = inject(AuthService);
@@ -61,8 +69,9 @@ export class UserList implements OnInit {
     'actions',
   ];
   protected readonly roleOptions = [
-    { id: 2, label: 'User' },
-    { id: 1, label: 'Admin' },
+    { id: 3, label: 'User' },
+    { id: 2, label: 'Admin' },
+    { id: 1, label: 'IT Admin' },
   ] as const;
 
   protected readonly currentUser = this.authService.currentUser;
@@ -89,6 +98,7 @@ export class UserList implements OnInit {
     emailId: ['', [Validators.email, Validators.maxLength(256)]],
     role: [2, [Validators.required]],
     password: ['', [Validators.minLength(6), Validators.maxLength(100)]],
+    isActive: [true],
   });
 
   protected readonly filteredUsers = computed(() => {
@@ -161,6 +171,7 @@ export class UserList implements OnInit {
   }
 
   protected onEditUser(user: UserListItem): void {
+    debugger;
     const userId = this.toNumericId(user.id);
     if (userId === null) {
       this.actionNotice.set(`Cannot edit "${user.username}": invalid user id.`);
@@ -176,8 +187,9 @@ export class UserList implements OnInit {
       fullName: user.username,
       phoneNo: '',
       emailId: user.email ?? '',
-      role: user.role.toLowerCase() === 'admin' ? 1 : 2,
+      role: this.roleId,
       password: '',
+      isActive: user.isActive ?? true,
     });
 
     this.usersService
@@ -195,6 +207,7 @@ export class UserList implements OnInit {
             emailId: detail.emailId ?? '',
             role: detail.role,
             password: '',
+            isActive: detail.isActive ?? true,
           });
         },
         error: (err: unknown) => {
@@ -246,6 +259,7 @@ export class UserList implements OnInit {
         emailId: raw.emailId.trim() || null,
         role: Number(raw.role),
         updatedBy: this.localStorageData.id || null,
+        isActive: raw.isActive,
       })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
@@ -331,6 +345,7 @@ export class UserList implements OnInit {
               username: updated.username,
               email: updated.emailId,
               role: roleLabel,
+              ...(updated.isActive !== undefined ? { isActive: updated.isActive } : {}),
             }
           : item,
       ),

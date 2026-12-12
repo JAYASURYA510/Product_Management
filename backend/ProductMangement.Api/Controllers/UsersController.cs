@@ -17,7 +17,10 @@ public sealed class UsersController(AppDbContext dbContext) : ControllerBase
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<UserListItemDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<IReadOnlyList<UserListItemDto>>> GetUsers(CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<UserListItemDto>>> GetUsers(
+        [FromQuery] bool? isActive = true,
+        [FromQuery] bool includeAll = false,
+        CancellationToken cancellationToken = default)
     {
         var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier)
             ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
@@ -29,15 +32,21 @@ public sealed class UsersController(AppDbContext dbContext) : ControllerBase
         var actor = await dbContext.UserMsts
             .AsNoTracking()
             .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
-        if (actor is null)
+        if (actor is null || !actor.IsActive)
         {
-            return Unauthorized(new { message = "User account was not found." });
+            return Unauthorized(new { message = "User account was not found or is inactive." });
         }
 
         var query = dbContext.UserMsts
             .AsNoTracking()
             .Include(u => u.RoleNavigation)
             .AsQueryable();
+
+        var statusFilter = includeAll ? null : isActive;
+        if (statusFilter.HasValue)
+        {
+            query = query.Where(u => u.IsActive == statusFilter.Value);
+        }
 
         if (actor.Role != RoleIds.ItAdmin)
         {
@@ -57,7 +66,8 @@ public sealed class UsersController(AppDbContext dbContext) : ControllerBase
                 u.EmailId,
                 u.RoleNavigation != null ? u.RoleNavigation.RoleName : u.Role.ToString(),
                 u.CreatedDate,
-                u.TenantId))
+                u.TenantId,
+                u.IsActive))
             .ToListAsync(cancellationToken);
 
         return Ok(users);

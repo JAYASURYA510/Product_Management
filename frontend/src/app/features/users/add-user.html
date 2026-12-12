@@ -200,6 +200,25 @@
         }
       </div>
 
+      <div class="pm-toggle-row">
+        <label class="pm-toggle-control" for="add-active">
+          <input
+            id="add-active"
+            type="checkbox"
+            class="pm-toggle-input"
+            role="switch"
+            formControlName="isActive"
+            [attr.aria-checked]="addUserForm.controls.isActive.value"
+          />
+          <span class="pm-toggle-switch" aria-hidden="true">
+            <span class="pm-toggle-thumb"></span>
+          </span>
+          <span class="pm-toggle-state" [class.pm-toggle-state--inactive]="!addUserForm.controls.isActive.value">
+            {{ addUserForm.controls.isActive.value ? 'Active' : 'Inactive' }}
+          </span>
+        </label>
+      </div>
+
       <div class="form-actions">
         <a class="cancel-btn" routerLink="/users">Cancel</a>
         <button type="submit" class="submit-btn" [disabled]="isSubmitting()">

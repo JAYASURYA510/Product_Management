@@ -10,12 +10,18 @@ public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
 {
     public async Task<IReadOnlyList<UserResponseDto>> GetAllAsync(
         Guid? tenantId = null,
+        bool? isActive = true,
         CancellationToken cancellationToken = default)
     {
         var query = dbContext.UserMsts
             .AsNoTracking()
             .Include(u => u.RoleNavigation)
             .AsQueryable();
+
+        if (isActive.HasValue)
+        {
+            query = query.Where(u => u.IsActive == isActive.Value);
+        }
 
         if (tenantId.HasValue)
         {
@@ -28,12 +34,22 @@ public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<UserResponseDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<UserResponseDto?> GetByIdAsync(
+        int id,
+        bool? isActive = null,
+        CancellationToken cancellationToken = default)
     {
-        return await dbContext.UserMsts
+        var query = dbContext.UserMsts
             .AsNoTracking()
             .Include(u => u.RoleNavigation)
-            .Where(u => u.Id == id)
+            .Where(u => u.Id == id);
+
+        if (isActive.HasValue)
+        {
+            query = query.Where(u => u.IsActive == isActive.Value);
+        }
+
+        return await query
             .Select(u => MapToResponseDto(u))
             .FirstOrDefaultAsync(cancellationToken);
     }
@@ -65,7 +81,7 @@ public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
         }
 
         var user = await GetByUsernameAsync(username, cancellationToken);
-        if (user is null)
+        if (user is null || !user.IsActive)
         {
             return null;
         }
@@ -107,7 +123,7 @@ public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
             return false;
         }
 
-        return await dbContext.UserMsts.AnyAsync(u => u.TenantId == tenantId, cancellationToken);
+        return await dbContext.UserMsts.AnyAsync(u => u.TenantId == tenantId && u.IsActive, cancellationToken);
     }
 
     public async Task<UserResponseDto> CreateAsync(
@@ -125,6 +141,7 @@ public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
             EmailId = NormalizeOptional(request.EmailId),
             Role = request.Role,
             TenantId = resolvedTenantId ?? Guid.Empty,
+            IsActive = request.IsActive,
             CreatedBy = request.CreatedBy ?? actorUserId,
             CreatedDate = DateTime.UtcNow,
         };
@@ -132,7 +149,7 @@ public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
         dbContext.UserMsts.Add(user);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return (await GetByIdAsync(user.Id, cancellationToken))!;
+        return (await GetByIdAsync(user.Id, cancellationToken: cancellationToken))!;
     }
 
     public async Task<UserResponseDto?> UpdateAsync(
@@ -156,6 +173,7 @@ public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
         user.EmailId = NormalizeOptional(request.EmailId);
         user.Role = request.Role;
         user.TenantId = resolvedTenantId ?? Guid.Empty;
+        user.IsActive = request.IsActive;
         user.UpdatedBy = request.UpdatedBy ?? actorUserId;
         user.UpdatedDate = DateTime.UtcNow;
 
@@ -166,10 +184,13 @@ public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return await GetByIdAsync(user.Id, cancellationToken);
+        return await GetByIdAsync(user.Id, cancellationToken: cancellationToken);
     }
 
-    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<bool> DeleteAsync(
+        int id,
+        int? updatedBy = null,
+        CancellationToken cancellationToken = default)
     {
         var user = await dbContext.UserMsts
             .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
@@ -179,7 +200,10 @@ public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
             return false;
         }
 
-        dbContext.UserMsts.Remove(user);
+        user.IsActive = false;
+        user.UpdatedBy = updatedBy;
+        user.UpdatedDate = DateTime.UtcNow;
+
         await dbContext.SaveChangesAsync(cancellationToken);
         return true;
     }
@@ -194,6 +218,7 @@ public sealed class UserRepositroy(AppDbContext dbContext) : IUserRepositroy
             Role: user.Role,
             RoleName: user.RoleNavigation?.RoleName,
             TenantId: user.TenantId,
+            IsActive: user.IsActive,
             CreatedBy: user.CreatedBy,
             CreatedDate: user.CreatedDate,
             UpdatedBy: user.UpdatedBy,

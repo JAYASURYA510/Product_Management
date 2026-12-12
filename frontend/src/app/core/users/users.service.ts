@@ -8,6 +8,7 @@ export interface UserListItem {
   email: string | null;
   role: string;
   createdAtUtc: string;
+  isActive?: boolean;
 }
 
 export interface UserResponse {
@@ -18,6 +19,7 @@ export interface UserResponse {
   emailId: string | null;
   role: number;
   roleName: string | null;
+  isActive?: boolean;
   createdBy: number | null;
   createdDate: string;
   updatedBy: number | null;
@@ -33,6 +35,7 @@ export interface CreateUserRequest {
   role: number;
   createdBy?: number | null;
   tenantId?: any;
+  isActive?: boolean;
 }
 
 export interface UpdateUserRequest {
@@ -43,6 +46,7 @@ export interface UpdateUserRequest {
   emailId?: string | null;
   role: number;
   updatedBy?: number | null;
+  isActive?: boolean;
 }
 
 @Injectable({

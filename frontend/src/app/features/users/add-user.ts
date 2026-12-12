@@ -30,7 +30,8 @@ type AddUserField =
   | 'role'
   | 'username'
   | 'email'
-  | 'password';
+  | 'password'
+  | 'isActive';
 
 @Component({
   selector: 'app-add-user',
@@ -64,6 +65,7 @@ export class AddUser implements OnInit {
     username: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
+    isActive: [true],
   });
 
   ngOnInit(): void {
@@ -95,7 +97,7 @@ export class AddUser implements OnInit {
       return;
     }
 
-    const { fullName, lastName, mobileNumber, role, username, email, password } =
+    const { fullName, lastName, mobileNumber, role, username, email, password, isActive } =
       this.addUserForm.getRawValue();
     const combinedFullName = [fullName.trim(), lastName.trim()].filter(Boolean).join(' ');
     const trimmedPhone = mobileNumber.trim();
@@ -113,6 +115,7 @@ export class AddUser implements OnInit {
         role: Number(role),
         createdBy,
         tenantId: this.roleId !== 1 ? this.tenantId : null,
+        isActive,
       })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
