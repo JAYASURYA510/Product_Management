@@ -44,6 +44,7 @@ export interface SaveMenuRequest {
 export class PageAccess implements OnInit {
   localStorageData = JSON.parse(localStorage.getItem('pm_current_user') || '{}');
   tenantId = this.localStorageData.tenantId;
+  roleId = this.localStorageData.roleId;
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly commanService = inject(CommanService);
@@ -224,7 +225,7 @@ export class PageAccess implements OnInit {
     this.saveError.set(null);
 
     this.commanService
-      .list(`Menu/GetMenuByRoleId/${roleId}`)
+      .list(`Menu/GetMenuByRoleId/${this.tenantId}/${roleId}`)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isLoadingRoleMenus.set(false)),
