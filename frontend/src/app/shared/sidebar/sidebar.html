@@ -1,92 +1,106 @@
-<aside class="sidebar" [class.sidebar--collapsed]="!isOpen()" [attr.aria-hidden]="!isOpen()" aria-label="Sidebar">
+<aside class="sidebar" [class.sidebar--collapsed]="!isOpen()" aria-label="Sidebar">
+  <div class="sidebar-brand-bar">
+    <a
+      class="sidebar-brand"
+      routerLink="/users"
+      title="ProductMangement"
+      aria-label="ProductMangement Home"
+      (click)="onLinkClick()"
+    >
+      <span class="sidebar-brand-badge" aria-hidden="true">
+        <svg
+          class="sidebar-brand-logo"
+          viewBox="0 0 80 50"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path d="M40 6C34.5 14.5 33.5 24.5 40 35C46.5 24.5 45.5 14.5 40 6Z" fill="currentColor" />
+          <path d="M27.5 11.5C26.5 20.5 30 29.5 38 35.5C35.5 25 33.5 17 27.5 11.5Z" fill="currentColor" />
+          <path d="M52.5 11.5C46.5 17 44.5 25 42 35.5C50 29.5 53.5 20.5 52.5 11.5Z" fill="currentColor" />
+          <path d="M16.5 21C19 29.5 26 35.5 36 37.5C30 30.5 24.5 24 16.5 21Z" fill="currentColor" />
+          <path d="M63.5 21C55.5 24 50 30.5 44 37.5C54 35.5 61 29.5 63.5 21Z" fill="currentColor" />
+          <path d="M11 32.5C16.5 39 24.5 41.5 34.5 40C27 36.5 20 33.5 11 32.5Z" fill="currentColor" />
+          <path d="M69 32.5C60 33.5 53 36.5 45.5 40C55.5 41.5 63.5 39 69 32.5Z" fill="currentColor" />
+        </svg>
+      </span>
+      @if (isOpen()) {
+      <span class="sidebar-brand-name">ProductMangement</span>
+      }
+    </a>
+  </div>
+
   <nav class="sidebar-nav" aria-label="Main navigation">
     @if (isLoading()) {
-      <div class="sidebar-state" role="status" aria-live="polite" aria-label="Loading navigation menu">
-        <div class="sidebar-skeleton"></div>
-        <div class="sidebar-skeleton sidebar-skeleton--short"></div>
-        <div class="sidebar-skeleton"></div>
-      </div>
+    <div class="sidebar-state" role="status" aria-live="polite" aria-label="Loading navigation menu">
+      <div class="sidebar-skeleton"></div>
+      <div class="sidebar-skeleton sidebar-skeleton--short"></div>
+      <div class="sidebar-skeleton"></div>
+    </div>
     } @else if (errorMessage(); as error) {
-      <div class="sidebar-state sidebar-state--error" role="alert">
-        <p class="sidebar-state-text">{{ error }}</p>
-        <button
-          type="button"
-          class="sidebar-retry-btn"
-          [attr.tabindex]="isOpen() ? null : -1"
-          (click)="getRoleBasedMenu()"
-        >
-          Retry
-        </button>
-      </div>
-    } @else if (menuItems().length === 0) {
-      <p class="sidebar-empty">No pages available</p>
+    @if (isOpen()) {
+    <div class="sidebar-state sidebar-state--error" role="alert">
+      <p class="sidebar-state-text">{{ error }}</p>
+      <button type="button" class="sidebar-retry-btn" (click)="getRoleBasedMenu()">
+        Retry
+      </button>
+    </div>
     } @else {
-      @for (item of menuItems(); track item.key) {
-        @if (item.kind === 'group') {
-          <div class="sidebar-group">
-            <button
-              type="button"
-              class="sidebar-group-toggle"
-              [attr.aria-expanded]="isGroupExpanded(item.key)"
-              [attr.tabindex]="isOpen() ? null : -1"
-              (click)="toggleGroup(item.key)"
-            >
-              @if (item.icon) {
-                <mat-icon
-                  class="sidebar-icon"
-                  fontSet="material-symbols-outlined"
-                  aria-hidden="true"
-                >{{ item.icon }}</mat-icon>
-              }
-              <span class="sidebar-group-label">{{ item.label }}</span>
-              <mat-icon
-                class="sidebar-group-chevron"
-                [class.sidebar-group-chevron--expanded]="isGroupExpanded(item.key)"
-                fontSet="material-symbols-outlined"
-                aria-hidden="true"
-              >expand_more</mat-icon>
-            </button>
+    <button type="button" class="sidebar-link sidebar-link--icon-retry" title="Retry loading menu"
+      aria-label="Retry loading menu" (click)="getRoleBasedMenu()">
+      <mat-icon class="sidebar-icon" fontSet="material-symbols-outlined" aria-hidden="true">refresh</mat-icon>
+    </button>
+    }
+    } @else if (menuItems().length === 0) {
+    @if (isOpen()) {
+    <p class="sidebar-empty">No pages available</p>
+    }
+    } @else {
+    @if (isOpen()) {
+    <div class="sidebar-section-heading" aria-hidden="true">MENU</div>
+    }
 
-            @if (isGroupExpanded(item.key)) {
-              <div class="sidebar-group-items" role="group" [attr.aria-label]="item.label">
-                @for (child of item.children; track child.id) {
-                  <a
-                    class="sidebar-link sidebar-link--child"
-                    [routerLink]="child.route"
-                    routerLinkActive="sidebar-link--active"
-                    [routerLinkActiveOptions]="{ exact: true }"
-                    [attr.tabindex]="isOpen() ? null : -1"
-                    (click)="onLinkClick()"
-                  >
-                    <mat-icon
-                      class="sidebar-icon"
-                      fontSet="material-symbols-outlined"
-                      aria-hidden="true"
-                    >{{ child.icon }}</mat-icon>
-                    <span class="sidebar-label">{{ child.label }}</span>
-                  </a>
-                }
-              </div>
-            }
-          </div>
-        } @else {
-          <a
-            class="sidebar-link"
-            [routerLink]="item.route"
-            routerLinkActive="sidebar-link--active"
-            [routerLinkActiveOptions]="{ exact: true }"
-            [attr.tabindex]="isOpen() ? null : -1"
-            (click)="onLinkClick()"
-          >
-            <mat-icon
-              class="sidebar-icon"
-              fontSet="material-symbols-outlined"
-              aria-hidden="true"
-            >{{ item.icon }}</mat-icon>
-            <span class="sidebar-label">{{ item.label }}</span>
-          </a>
+    @for (item of menuItems(); track item.key) {
+    @if (item.kind === 'group') {
+    <div class="sidebar-group">
+      @if (isOpen()) {
+      <button type="button" class="sidebar-group-toggle" [attr.aria-expanded]="isGroupExpanded(item.key)"
+        (click)="toggleGroup(item.key)">
+        @if (item.icon) {
+        <mat-icon class="sidebar-icon" fontSet="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</mat-icon>
         }
+        <span class="sidebar-group-label">{{ item.label }}</span>
+        <mat-icon class="sidebar-group-chevron" [class.sidebar-group-chevron--expanded]="isGroupExpanded(item.key)"
+          fontSet="material-symbols-outlined" aria-hidden="true">chevron_right</mat-icon>
+      </button>
       }
+
+      @if (!isOpen() || isGroupExpanded(item.key)) {
+      <div class="sidebar-group-items" role="group" [attr.aria-label]="item.label">
+        @for (child of item.children; track child.id) {
+        <a class="sidebar-link sidebar-link--child" [routerLink]="child.route" routerLinkActive="sidebar-link--active"
+          [routerLinkActiveOptions]="{ exact: true }" [attr.title]="!isOpen() ? child.label : null"
+          [attr.aria-label]="child.label" (click)="onLinkClick()">
+          <mat-icon class="sidebar-icon" fontSet="material-symbols-outlined" aria-hidden="true">{{ child.icon
+            }}</mat-icon>
+          @if (isOpen()) {
+          <span class="sidebar-label">{{ child.label }}</span>
+          }
+        </a>
+        }
+      </div>
+      }
+    </div>
+    } @else {
+    <a class="sidebar-link" [routerLink]="item.route" routerLinkActive="sidebar-link--active"
+      [routerLinkActiveOptions]="{ exact: true }" [attr.title]="!isOpen() ? item.label : null"
+      [attr.aria-label]="item.label" (click)="onLinkClick()">
+      <mat-icon class="sidebar-icon" fontSet="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</mat-icon>
+      @if (isOpen()) {
+      <span class="sidebar-label">{{ item.label }}</span>
+      }
+    </a>
+    }
+    }
     }
   </nav>
 </aside>

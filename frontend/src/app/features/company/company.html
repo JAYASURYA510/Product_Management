@@ -1,0 +1,181 @@
+<main class="pm-list-page">
+  <section class="pm-list-card company-card" aria-labelledby="company-heading">
+    <header class="pm-list-header">
+      <div>
+        <h1 id="company-heading" class="pm-list-title">Company Details</h1>
+        <p class="pm-list-subtitle">
+          @if (existingCompanyId() !== null) {
+            View and update your tenant company profile
+          } @else {
+            Set up your tenant company profile
+          }
+        </p>
+      </div>
+
+      <!-- <span class="pm-badge" [class.pm-badge--active]="existingCompanyId() !== null">
+        {{ existingCompanyId() !== null ? 'Configured' : 'New Setup' }}
+      </span> -->
+    </header>
+
+    @if (actionNotice(); as notice) {
+      <div class="pm-action-notice" role="status" aria-live="polite">
+        <span>{{ notice }}</span>
+        <button
+          type="button"
+          class="pm-notice-close-btn"
+          aria-label="Dismiss notice"
+          (click)="dismissNotice()"
+        >
+          &times;
+        </button>
+      </div>
+    }
+
+    @if (loadError(); as err) {
+      <div class="pm-state-box pm-state-box--error" role="alert">
+        <p>{{ err }}</p>
+        @if (tenantId()) {
+          <button type="button" class="pm-pill-btn" (click)="loadCompanyDetails()">Try again</button>
+        }
+      </div>
+    } @else if (isLoading()) {
+      <div class="pm-state-box" role="status" aria-live="polite">
+        <p>Loading company details...</p>
+      </div>
+    } @else {
+      <form class="pm-modal-form company-form" [formGroup]="companyForm" (ngSubmit)="onSubmit()" novalidate>
+        @if (formError(); as err) {
+          <p class="pm-modal-banner" role="alert">{{ err }}</p>
+        }
+
+        <div class="pm-form-grid-3">
+          <div class="pm-modal-field">
+            <label for="company-name">Company Name</label>
+            <input
+              id="company-name"
+              type="text"
+              placeholder="Enter company name"
+              formControlName="companyName"
+              [attr.aria-invalid]="hasError('companyName')"
+            />
+            @if (hasError('companyName', 'required')) {
+              <p class="pm-modal-error" role="alert">Company name is required.</p>
+            } @else if (hasError('companyName', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 150 characters allowed.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="company-phone">Phone No</label>
+            <input
+              id="company-phone"
+              type="tel"
+              placeholder="Optional phone number"
+              formControlName="phoneNo"
+              [attr.aria-invalid]="hasError('phoneNo')"
+            />
+            @if (hasError('phoneNo', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 20 characters allowed.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="company-email">E-mail</label>
+            <input
+              id="company-email"
+              type="email"
+              placeholder="Optional e-mail address"
+              formControlName="email"
+              [attr.aria-invalid]="hasError('email')"
+            />
+            @if (hasError('email', 'email')) {
+              <p class="pm-modal-error" role="alert">Enter a valid e-mail address.</p>
+            } @else if (hasError('email', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 256 characters allowed.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="company-address1">Address Line 1</label>
+            <input
+              id="company-address1"
+              type="text"
+              placeholder="Street address, P.O. box"
+              formControlName="addressLine1"
+              [attr.aria-invalid]="hasError('addressLine1')"
+            />
+            @if (hasError('addressLine1', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 255 characters allowed.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="company-address2">Address Line 2</label>
+            <input
+              id="company-address2"
+              type="text"
+              placeholder="Apartment, suite, building (optional)"
+              formControlName="addressLine2"
+              [attr.aria-invalid]="hasError('addressLine2')"
+            />
+            @if (hasError('addressLine2', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 255 characters allowed.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="company-city">City</label>
+            <input
+              id="company-city"
+              type="text"
+              placeholder="Optional city"
+              formControlName="city"
+              [attr.aria-invalid]="hasError('city')"
+            />
+            @if (hasError('city', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 100 characters allowed.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="company-state">State</label>
+            <input
+              id="company-state"
+              type="text"
+              placeholder="Optional state"
+              formControlName="state"
+              [attr.aria-invalid]="hasError('state')"
+            />
+            @if (hasError('state', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 100 characters allowed.</p>
+            }
+          </div>
+        </div>
+
+        <div class="company-footer">
+          <div class="company-actions">
+            <button
+              type="button"
+              class="pm-btn pm-btn--secondary"
+              [disabled]="isSaving() || isLoading()"
+              (click)="loadCompanyDetails()"
+            >
+              Refresh
+            </button>
+            <button
+              type="submit"
+              class="pm-btn pm-btn--primary"
+              [disabled]="isSaving() || isLoading()"
+            >
+              @if (isSaving()) {
+                {{ existingCompanyId() !== null ? 'Updating...' : 'Saving...' }}
+              } @else {
+                {{ existingCompanyId() !== null ? 'Update Company' : 'Save Company' }}
+              }
+            </button>
+          </div>
+        </div>
+      </form>
+    }
+  </section>
+</main>

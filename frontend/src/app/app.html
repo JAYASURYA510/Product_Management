@@ -1,9 +1,3 @@
-@if (isAuthenticated()) {
-  <app-navbar
-    [isSidebarOpen]="isSidebarOpen()"
-    (toggleSidebar)="toggleSidebar()"
-  />
-}
 <div class="app-shell">
   @if (isAuthenticated()) {
     <app-sidebar
@@ -11,10 +5,18 @@
       (linkClicked)="closeSidebarOnMobile()"
     />
   }
-  <div class="app-main">
-    <router-outlet />
+  <div class="app-workspace">
+    @if (isAuthenticated()) {
+      <app-navbar
+        [isSidebarOpen]="isSidebarOpen()"
+        (toggleSidebar)="toggleSidebar()"
+      />
+    }
+    <div class="app-main">
+      <router-outlet />
+    </div>
+    @if (isAuthenticated()) {
+      <app-footer />
+    }
   </div>
 </div>
-@if (isAuthenticated()) {
-  <app-footer />
-}

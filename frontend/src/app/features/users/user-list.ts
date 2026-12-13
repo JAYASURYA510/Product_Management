@@ -81,6 +81,9 @@ export class UserList implements OnInit {
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly actionNotice = signal<string | null>(null);
   protected readonly searchQuery = signal('');
+  protected readonly pageSizeOptions: readonly number[] = [5, 10, 25, 50];
+  protected readonly pageIndex = signal(0);
+  protected readonly pageSize = signal(10);
 
   protected readonly editingUser = signal<UserListItem | null>(null);
   protected readonly isEditLoading = signal(false);
@@ -116,6 +119,34 @@ export class UserList implements OnInit {
     );
   });
 
+  protected readonly totalUserPages = computed(() => {
+    const total = this.filteredUsers().length;
+    const size = Math.max(1, this.pageSize());
+    return Math.max(1, Math.ceil(total / size));
+  });
+
+  protected readonly safePageIndex = computed(() =>
+    Math.min(Math.max(0, this.pageIndex()), this.totalUserPages() - 1),
+  );
+
+  protected readonly userRangeLabel = computed(() => {
+    const total = this.filteredUsers().length;
+    if (total === 0) {
+      return '0 of 0';
+    }
+    const size = Math.max(1, this.pageSize());
+    const start = this.safePageIndex() * size + 1;
+    const end = Math.min((this.safePageIndex() + 1) * size, total);
+    return `${start}–${end} of ${total}`;
+  });
+
+  protected readonly paginatedUsers = computed(() => {
+    const items = this.filteredUsers();
+    const size = Math.max(1, this.pageSize());
+    const start = this.safePageIndex() * size;
+    return items.slice(start, start + size);
+  });
+
   ngOnInit(): void {
     if (!this.isAdmin()) {
       return;
@@ -147,8 +178,8 @@ export class UserList implements OnInit {
         },
       });
   }
-  roleList : any;
-   getroles(): void {
+  roleList: any;
+  getroles(): void {
     this.commanService
       .list('Menu/GetAllRoles')
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -168,6 +199,41 @@ export class UserList implements OnInit {
   protected onSearchInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.searchQuery.set(input.value);
+    this.pageIndex.set(0);
+  }
+
+  protected onPageSizeChange(event: Event): void {
+    const nextSize = Number((event.target as HTMLSelectElement).value);
+    if (!Number.isFinite(nextSize) || nextSize <= 0) {
+      return;
+    }
+    this.pageSize.set(nextSize);
+    this.pageIndex.set(0);
+  }
+
+  protected goToFirstPage(): void {
+    if (this.safePageIndex() > 0) {
+      this.pageIndex.set(0);
+    }
+  }
+
+  protected goToPreviousPage(): void {
+    if (this.safePageIndex() > 0) {
+      this.pageIndex.set(this.safePageIndex() - 1);
+    }
+  }
+
+  protected goToNextPage(): void {
+    if (this.safePageIndex() < this.totalUserPages() - 1) {
+      this.pageIndex.set(this.safePageIndex() + 1);
+    }
+  }
+
+  protected goToLastPage(): void {
+    const last = this.totalUserPages() - 1;
+    if (this.safePageIndex() < last) {
+      this.pageIndex.set(last);
+    }
   }
 
   protected onEditUser(user: UserListItem): void {
@@ -341,12 +407,12 @@ export class UserList implements OnInit {
       list.map((item) =>
         Number(item.id) === updated.id
           ? {
-              ...item,
-              username: updated.username,
-              email: updated.emailId,
-              role: roleLabel,
-              ...(updated.isActive !== undefined ? { isActive: updated.isActive } : {}),
-            }
+            ...item,
+            username: updated.username,
+            email: updated.emailId,
+            role: roleLabel,
+            ...(updated.isActive !== undefined ? { isActive: updated.isActive } : {}),
+          }
           : item,
       ),
     );

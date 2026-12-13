@@ -1,9 +1,10 @@
-export type ProductManagementTab = 'category' | 'subcategory' | 'product' | 'stock';
+export type ProductManagementTab = 'category' | 'subcategory' | 'product';
 
 export type RecordStatusFilter = 'active' | 'inactive' | 'all';
 
 export interface CategoryRecord {
   id: number;
+  tenantId?: number | string | null;
   categoryName: string;
   description: string | null;
   displayOrder: number;
@@ -16,6 +17,7 @@ export interface CategoryRecord {
 
 export interface SubCategoryRecord {
   id: number;
+  tenantId?: number | string | null;
   categoryId: number;
   categoryName: string | null;
   subCategoryCode: string | null;
@@ -31,6 +33,7 @@ export interface SubCategoryRecord {
 
 export interface ProductRecord {
   id: number;
+  tenantId?: number | string | null;
   productName: string;
   productCode: string | null;
   description: string | null;
@@ -47,24 +50,8 @@ export interface ProductRecord {
   updatedDate: string | null;
 }
 
-export interface ProductStockRecord {
-  id: number;
-  productId: number;
-  productName: string | null;
-  productCode: string | null;
-  qty: number;
-  unit: string | null;
-  price: number;
-  total: number;
-  remarks: string | null;
-  isActive: boolean;
-  createdBy: number | null;
-  createdDate: string | null;
-  updatedBy: number | null;
-  updatedDate: string | null;
-}
-
 export interface CreateCategoryPayload {
+  tenantId?: number | string | null;
   categoryName: string;
   description?: string | null;
   displayOrder: number;
@@ -73,6 +60,7 @@ export interface CreateCategoryPayload {
 }
 
 export interface UpdateCategoryPayload {
+  tenantId?: number | string | null;
   categoryName: string;
   description?: string | null;
   displayOrder: number;
@@ -81,6 +69,7 @@ export interface UpdateCategoryPayload {
 }
 
 export interface CreateSubCategoryPayload {
+  tenantId?: number | string | null;
   categoryId: number;
   subCategoryCode?: string | null;
   subCategoryName: string;
@@ -91,6 +80,7 @@ export interface CreateSubCategoryPayload {
 }
 
 export interface UpdateSubCategoryPayload {
+  tenantId?: number | string | null;
   categoryId: number;
   subCategoryCode?: string | null;
   subCategoryName: string;
@@ -101,6 +91,7 @@ export interface UpdateSubCategoryPayload {
 }
 
 export interface CreateProductPayload {
+  tenantId?: number | string | null;
   productName: string;
   productCode?: string | null;
   description?: string | null;
@@ -113,6 +104,7 @@ export interface CreateProductPayload {
 }
 
 export interface UpdateProductPayload {
+  tenantId?: number | string | null;
   productName: string;
   productCode?: string | null;
   description?: string | null;
@@ -120,28 +112,6 @@ export interface UpdateProductPayload {
   subCategoryId?: number | null;
   brandName?: string | null;
   productType?: string | null;
-  isActive: boolean;
-  updatedBy?: number | null;
-}
-
-export interface CreateProductStockPayload {
-  productId: number;
-  qty: number;
-  unit?: string | null;
-  price: number;
-  total?: number | null;
-  remarks?: string | null;
-  isActive: boolean;
-  createdBy?: number | null;
-}
-
-export interface UpdateProductStockPayload {
-  productId: number;
-  qty: number;
-  unit?: string | null;
-  price: number;
-  total?: number | null;
-  remarks?: string | null;
   isActive: boolean;
   updatedBy?: number | null;
 }

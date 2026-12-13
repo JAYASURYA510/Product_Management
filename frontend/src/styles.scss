@@ -19,6 +19,19 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.material-symbols-outlined {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  user-select: none;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -45,7 +58,7 @@ body {
 
 .pm-modal-card {
   width: 100%;
-  max-width: 480px;
+  max-width: 960px;
   background-color: #ffffff;
   border: 1px solid #e4e7e0;
   border-radius: 16px;
@@ -114,8 +127,8 @@ body {
     color: #465045;
   }
 
-  > input,
-  > select {
+  >input,
+  >select {
     width: 100%;
     height: 42px;
     padding: 0 14px;
@@ -139,165 +152,166 @@ body {
   }
 }
 
-.pm-modal-field > ng-select.ng-select,
+.pm-modal-field>ng-select.ng-select,
 ng-select.pm-select {
-    width: 100%;
+  width: 100%;
 
-    .ng-has-value .ng-placeholder {
-      display: none;
-    }
+  .ng-has-value .ng-placeholder {
+    display: none;
+  }
 
-    &.ng-select-single .ng-select-container,
-    &.ng-select-opened.ng-select-bottom > .ng-select-container,
-    &.ng-select-opened.ng-select-top > .ng-select-container {
-      height: 42px;
-      min-height: 42px;
-      border-radius: 9999px;
-      border: 1.5px solid transparent;
-      background-color: #dfe4dc;
-      font-family: inherit;
-      font-size: 0.875rem;
-      color: #2f372e;
+  &.ng-select-single .ng-select-container,
+  &.ng-select-opened.ng-select-bottom>.ng-select-container,
+  &.ng-select-opened.ng-select-top>.ng-select-container {
+    height: 42px;
+    min-height: 42px;
+    border-radius: 9999px;
+    border: 1.5px solid transparent;
+    background-color: #dfe4dc;
+    font-family: inherit;
+    font-size: 0.875rem;
+    color: #2f372e;
+    box-shadow: none;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:hover {
+      background-color: #e4e9e1;
       box-shadow: none;
-      transition:
-        background-color 0.15s ease,
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
-
-      &:hover {
-        background-color: #e4e9e1;
-        box-shadow: none;
-      }
-
-      .ng-value-container {
-        display: flex;
-        align-items: center;
-        padding: 0 8px 0 14px;
-
-        .ng-placeholder {
-          color: #6b7469;
-        }
-
-        .ng-value {
-          color: #2f372e;
-          font-weight: 500;
-          line-height: 1.3;
-        }
-
-        .ng-input {
-          top: 50%;
-          transform: translateY(-50%);
-          padding-left: 14px;
-          padding-right: 36px;
-
-          > input {
-            font-family: inherit;
-            font-size: 0.875rem;
-            color: #2f372e;
-          }
-        }
-      }
-
-      .ng-arrow-wrapper {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 34px;
-        padding-right: 10px;
-
-        .ng-arrow {
-          top: 0;
-          width: 8px;
-          height: 8px;
-          border: none;
-          border-right: 1.75px solid #465045;
-          border-bottom: 1.75px solid #465045;
-          transform: translateY(-2px) rotate(45deg);
-          transition:
-            transform 0.18s ease,
-            border-color 0.15s ease;
-        }
-      }
     }
 
-    &.ng-select-opened > .ng-select-container .ng-arrow-wrapper .ng-arrow {
-      top: 0;
-      border: none;
-      border-right: 1.75px solid #465045;
-      border-bottom: 1.75px solid #465045;
-      transform: translateY(2px) rotate(-135deg);
-    }
+    .ng-value-container {
+      display: flex;
+      align-items: center;
+      padding: 0 8px 0 14px;
 
-    &.ng-select-focused .ng-select-container,
-    &.ng-select-opened > .ng-select-container {
-      background-color: #e6eae3;
-      border-color: #668065;
-      box-shadow: 0 0 0 3px rgba(102, 128, 101, 0.18);
-    }
-
-    &[aria-invalid='true'] .ng-select-container {
-      border-color: #b44c43;
-    }
-
-    .ng-dropdown-panel {
-      left: 0;
-      margin-top: 6px;
-      padding: 6px;
-      background-color: #ffffff;
-      border-radius: 14px;
-      border: 1px solid #d7dfd4;
-      box-shadow: 0 14px 32px rgba(42, 54, 41, 0.16);
-      overflow: hidden;
-
-      &.ng-select-top {
-        margin-top: 0;
-        margin-bottom: 6px;
-        border-radius: 14px;
+      .ng-placeholder {
+        color: #6b7469;
       }
 
-      &.ng-select-bottom {
-        border-radius: 14px;
+      .ng-value {
+        color: #2f372e;
+        font-weight: 500;
+        line-height: 1.3;
       }
 
-      .ng-dropdown-panel-items {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
+      .ng-input {
+        top: 50%;
+        transform: translateY(-50%);
+        padding-left: 14px;
+        padding-right: 36px;
 
-        .ng-option {
-          padding: 9px 12px;
-          border-radius: 9px;
+        >input {
+          font-family: inherit;
           font-size: 0.875rem;
-          font-weight: 500;
           color: #2f372e;
-          background-color: transparent;
-          transition:
-            background-color 0.12s ease,
-            color 0.12s ease;
+        }
+      }
+    }
 
-          &.ng-option-marked {
-            background-color: #eef3ec;
-            color: #2f372e;
-          }
+    .ng-arrow-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      padding-right: 10px;
 
-          &.ng-option-selected,
-          &.ng-option-selected.ng-option-marked {
-            background-color: #668065;
-            color: #ffffff;
+      .ng-arrow {
+        top: 0;
+        width: 8px;
+        height: 8px;
+        border: none;
+        border-right: 1.75px solid #465045;
+        border-bottom: 1.75px solid #465045;
+        transform: translateY(-2px) rotate(45deg);
+        transition:
+          transform 0.18s ease,
+          border-color 0.15s ease;
+      }
+    }
+  }
 
-            .ng-option-label {
-              font-weight: 600;
-            }
+  &.ng-select-opened>.ng-select-container .ng-arrow-wrapper .ng-arrow {
+    top: 0;
+    border: none;
+    border-right: 1.75px solid #465045;
+    border-bottom: 1.75px solid #465045;
+    transform: translateY(2px) rotate(-135deg);
+  }
+
+  &.ng-select-focused .ng-select-container,
+  &.ng-select-opened>.ng-select-container {
+    background-color: #e6eae3;
+    border-color: #668065;
+    box-shadow: 0 0 0 3px rgba(102, 128, 101, 0.18);
+  }
+
+  &[aria-invalid='true'] .ng-select-container {
+    border-color: #b44c43;
+  }
+
+  .ng-dropdown-panel {
+    left: 0;
+    margin-top: 6px;
+    padding: 6px;
+    background-color: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #d7dfd4;
+    box-shadow: 0 14px 32px rgba(42, 54, 41, 0.16);
+    overflow: hidden;
+
+    &.ng-select-top {
+      margin-top: 0;
+      margin-bottom: 6px;
+      border-radius: 14px;
+    }
+
+    &.ng-select-bottom {
+      border-radius: 14px;
+    }
+
+    .ng-dropdown-panel-items {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+
+      .ng-option {
+        padding: 9px 12px;
+        border-radius: 9px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #2f372e;
+        background-color: transparent;
+        transition:
+          background-color 0.12s ease,
+          color 0.12s ease;
+
+        &.ng-option-marked {
+          background-color: #eef3ec;
+          color: #2f372e;
+        }
+
+        &.ng-option-selected,
+        &.ng-option-selected.ng-option-marked {
+          background-color: #668065;
+          color: #ffffff;
+
+          .ng-option-label {
+            font-weight: 600;
           }
         }
       }
     }
   }
+}
 
 .select-pill ng-select.pm-select {
+
   &.ng-select-single .ng-select-container,
-  &.ng-select-opened.ng-select-bottom > .ng-select-container,
-  &.ng-select-opened.ng-select-top > .ng-select-container {
+  &.ng-select-opened.ng-select-bottom>.ng-select-container,
+  &.ng-select-opened.ng-select-top>.ng-select-container {
     height: 46px;
     min-height: 46px;
     font-size: 0.9375rem;
@@ -317,7 +331,7 @@ ng-select.pm-select {
         padding-left: 47px;
         padding-right: 40px;
 
-        > input {
+        >input {
           font-size: 0.9375rem;
         }
       }
@@ -333,14 +347,32 @@ ng-select.pm-select {
   border-color: #b44c43;
 }
 
-.pm-modal-grid {
+.pm-modal-grid,
+.pm-form-grid-3 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 16px;
+  align-items: start;
 
-  @media (max-width: 520px) {
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 580px) {
     grid-template-columns: 1fr;
   }
+}
+
+.pm-modal-field--span-2 {
+  grid-column: span 2;
+
+  @media (max-width: 580px) {
+    grid-column: span 1;
+  }
+}
+
+.pm-modal-field--full {
+  grid-column: 1 / -1;
 }
 
 .pm-modal-error {
@@ -361,8 +393,11 @@ ng-select.pm-select {
 }
 
 .pm-modal-actions {
-  margin-top: 6px;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #eef0eb;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
@@ -415,20 +450,21 @@ ng-select.pm-select {
 .pm-list-page,
 .users-page {
   flex: 1;
+  width: 100%;
   display: flex;
   align-items: flex-start;
-  justify-content: center;
-  padding: 36px 16px;
+  justify-content: flex-start;
+  padding: 20px;
 }
 
 .pm-list-card,
 .users-card {
   width: 100%;
-  max-width: 840px;
+  max-width: 100%;
   background: #fff;
   border: 1px solid #e4e7e0;
   border-radius: 16px;
-  padding: 32px 32px 36px;
+  padding: 28px 32px 32px;
   box-shadow: 0 16px 40px rgba(42, 54, 41, 0.08);
   display: flex;
   flex-direction: column;
@@ -599,6 +635,7 @@ ng-select.pm-select {
 
 .pm-action-btn,
 .action-btn {
+
   &.mat-mdc-icon-button,
   & {
     --mat-icon-button-state-layer-size: 34px;
@@ -749,6 +786,7 @@ ng-select.pm-select {
 
 .pm-restricted-card {
   max-width: 560px;
+  margin: 0 auto;
 }
 
 .pm-restricted-box {
@@ -787,6 +825,7 @@ ng-select.pm-select {
 }
 
 @media (max-width: 600px) {
+
   .pm-list-card,
   .users-card {
     padding: 24px 18px 28px;
@@ -847,7 +886,7 @@ ng-select.pm-select {
     box-shadow 0.2s ease;
 }
 
-.pm-toggle-input:focus-visible + .pm-toggle-switch {
+.pm-toggle-input:focus-visible+.pm-toggle-switch {
   box-shadow: 0 0 0 3px rgba(102, 128, 101, 0.22);
 }
 
@@ -860,10 +899,120 @@ ng-select.pm-select {
   transition: transform 0.2s ease;
 }
 
-.pm-toggle-input:checked + .pm-toggle-switch {
+.pm-toggle-input:checked+.pm-toggle-switch {
   background-color: #668065;
 
   .pm-toggle-thumb {
     transform: translateX(20px);
+  }
+}
+
+/* Shared table paginator */
+.custom-paginator {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  background: #ffffff;
+  border-top: 1px solid #e4e7e0;
+  border-radius: 0 0 12px 12px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.page-size {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-size-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #586156;
+}
+
+.page-size-select {
+  height: 36px;
+  min-width: 72px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #dfe4dc;
+  background-color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #2f372e;
+  cursor: pointer;
+  outline: none;
+
+  &:focus {
+    border-color: #668065;
+    box-shadow: 0 0 0 3px rgba(102, 128, 101, 0.16);
+  }
+}
+
+.page-info {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #586156;
+}
+
+.page-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.page-number {
+  min-width: 96px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #2f372e;
+}
+
+.page-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #e4e7e0;
+  border-radius: 10px;
+  background: #f6f7f4;
+  color: #465a45;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  &:hover:not(:disabled) {
+    background: #668065;
+    border-color: #668065;
+    color: #ffffff;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #668065;
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 640px) {
+  .custom-paginator {
+    justify-content: center;
   }
 }

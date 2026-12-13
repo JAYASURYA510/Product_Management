@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -21,7 +21,6 @@ import {
   CategoryRecord,
   ProductManagementTab,
   ProductRecord,
-  ProductStockRecord,
   RecordStatusFilter,
   SubCategoryRecord,
 } from './product-management.models';
@@ -49,7 +48,6 @@ const TAB_ITEMS: ReadonlyArray<{ id: ProductManagementTab; label: string }> = [
   { id: 'category', label: 'Category Master' },
   { id: 'subcategory', label: 'Sub Category Master' },
   { id: 'product', label: 'Product Master' },
-  { id: 'stock', label: 'Product Stock' },
 ];
 
 const STATUS_FILTER_OPTIONS: ReadonlyArray<{ id: RecordStatusFilter; label: string }> = [
@@ -66,7 +64,6 @@ const ACTIVE_FIELD_OPTIONS: ReadonlyArray<{ value: boolean; label: string }> = [
 @Component({
   selector: 'app-product-management',
   imports: [
-    CurrencyPipe,
     DatePipe,
     FormsModule,
     ReactiveFormsModule,
@@ -91,6 +88,7 @@ export class ProductManagement implements OnInit, OnDestroy {
   protected readonly tabs = TAB_ITEMS;
   protected readonly statusOptions = STATUS_FILTER_OPTIONS;
   protected readonly activeFieldOptions = ACTIVE_FIELD_OPTIONS;
+  protected readonly pageSizeOptions: readonly number[] = [5, 10, 25, 50];
 
   protected readonly categoryColumns: readonly string[] = [
     'name',
@@ -117,29 +115,22 @@ export class ProductManagement implements OnInit, OnDestroy {
     'status',
     'actions',
   ];
-  protected readonly stockColumns: readonly string[] = [
-    'product',
-    'qty',
-    'unit',
-    'price',
-    'total',
-    'status',
-    'actions',
-  ];
 
   protected readonly activeTab = signal<ProductManagementTab>('category');
   protected readonly searchQuery = signal('');
   protected readonly statusFilter = signal<RecordStatusFilter>('active');
 
+  // Pagination state
+  protected readonly pageIndex = signal(0);
+  protected readonly pageSize = signal(10);
+
   // Module table collections from backend API
   protected readonly categories = signal<CategoryRecord[]>([]);
   protected readonly subCategories = signal<SubCategoryRecord[]>([]);
   protected readonly products = signal<ProductRecord[]>([]);
-  protected readonly stocks = signal<ProductStockRecord[]>([]);
 
   // Active dropdown reference collections from backend API
   protected readonly activeCategories = signal<CategoryRecord[]>([]);
-  protected readonly activeProducts = signal<ProductRecord[]>([]);
   protected readonly productFormSubCategories = signal<SubCategoryRecord[]>([]);
   protected readonly productFilterSubCategories = signal<SubCategoryRecord[]>([]);
 
@@ -147,7 +138,6 @@ export class ProductManagement implements OnInit, OnDestroy {
   protected readonly subCategoryFilterCategoryId = signal<number | null>(null);
   protected readonly productFilterCategoryId = signal<number | null>(null);
   protected readonly productFilterSubCategoryId = signal<number | null>(null);
-  protected readonly stockFilterProductId = signal<number | null>(null);
 
   // Loading & feedback state
   protected readonly isLoading = signal(false);
@@ -189,16 +179,6 @@ export class ProductManagement implements OnInit, OnDestroy {
     subCategoryId: [{ value: null as number | null, disabled: true }, [Validators.required]],
     brandName: ['', [Validators.maxLength(100)]],
     productType: ['', [Validators.maxLength(20)]],
-    isActive: [true as boolean | null, [Validators.required]],
-  });
-
-  protected readonly stockForm = this.fb.group({
-    productId: [null as number | null, [Validators.required]],
-    qty: [1 as number | null, [Validators.required, Validators.min(0)]],
-    unit: ['pcs', [Validators.maxLength(20)]],
-    price: [0 as number | null, [Validators.required, Validators.min(0)]],
-    total: [{ value: 0, disabled: true }],
-    remarks: ['', [Validators.maxLength(250)]],
     isActive: [true as boolean | null, [Validators.required]],
   });
 
@@ -248,31 +228,48 @@ export class ProductManagement implements OnInit, OnDestroy {
     );
   });
 
-  protected readonly filteredStocks = computed(() => {
-    const query = this.searchQuery().trim().toLowerCase();
-    const list = this.stocks();
-    if (!query) {
-      return list;
+  protected readonly activeTotalItems = computed(() => {
+    switch (this.activeTab()) {
+      case 'category':
+        return this.filteredCategories().length;
+      case 'subcategory':
+        return this.filteredSubCategories().length;
+      case 'product':
+        return this.filteredProducts().length;
     }
-    return list.filter(
-      (item) =>
-        (item.productName ?? '').toLowerCase().includes(query) ||
-        (item.productCode ?? '').toLowerCase().includes(query) ||
-        (item.unit ?? '').toLowerCase().includes(query) ||
-        (item.remarks ?? '').toLowerCase().includes(query),
-    );
   });
 
-  protected readonly activeInventoryTotal = computed(() =>
-    this.filteredStocks()
-      .filter((s) => s.isActive)
-      .reduce((sum, s) => sum + Number(s.total ?? 0), 0),
+  protected readonly totalPages = computed(() => {
+    const size = Math.max(1, this.pageSize());
+    return Math.max(1, Math.ceil(this.activeTotalItems() / size));
+  });
+
+  protected readonly safePageIndex = computed(() =>
+    Math.min(Math.max(0, this.pageIndex()), this.totalPages() - 1),
   );
+
+  protected readonly rangeLabel = computed(() => {
+    const total = this.activeTotalItems();
+    if (total === 0) {
+      return '0 of 0';
+    }
+    const size = Math.max(1, this.pageSize());
+    const start = this.safePageIndex() * size + 1;
+    const end = Math.min((this.safePageIndex() + 1) * size, total);
+    return `${start}–${end} of ${total}`;
+  });
+
+  protected readonly paginatedCategories = computed(() =>
+    this.slicePage(this.filteredCategories()),
+  );
+  protected readonly paginatedSubCategories = computed(() =>
+    this.slicePage(this.filteredSubCategories()),
+  );
+  protected readonly paginatedProducts = computed(() => this.slicePage(this.filteredProducts()));
 
   ngOnInit(): void {
     this.setupProductCategoryDependency();
-    this.setupStockCalculations();
-    this.loadActiveDropdownData();
+    this.loadActiveCategories();
     this.loadActiveTabData();
   }
 
@@ -285,6 +282,7 @@ export class ProductManagement implements OnInit, OnDestroy {
     this.activeTab.set(tab);
     this.searchQuery.set('');
     this.statusFilter.set('active');
+    this.pageIndex.set(0);
     this.actionNotice.set(null);
     this.loadError.set(null);
     this.closeAllModals();
@@ -295,21 +293,58 @@ export class ProductManagement implements OnInit, OnDestroy {
   }
 
   protected refreshCurrentTab(): void {
-    this.loadActiveDropdownData();
+    this.loadActiveCategories();
     this.loadActiveTabData();
+  }
+
+  protected onPageSizeChange(event: Event): void {
+    const nextSize = Number((event.target as HTMLSelectElement).value);
+    if (!Number.isFinite(nextSize) || nextSize <= 0) {
+      return;
+    }
+    this.pageSize.set(nextSize);
+    this.pageIndex.set(0);
+  }
+
+  protected goToFirstPage(): void {
+    if (this.safePageIndex() > 0) {
+      this.pageIndex.set(0);
+    }
+  }
+
+  protected goToPreviousPage(): void {
+    if (this.safePageIndex() > 0) {
+      this.pageIndex.set(this.safePageIndex() - 1);
+    }
+  }
+
+  protected goToNextPage(): void {
+    if (this.safePageIndex() < this.totalPages() - 1) {
+      this.pageIndex.set(this.safePageIndex() + 1);
+    }
+  }
+
+  protected goToLastPage(): void {
+    const last = this.totalPages() - 1;
+    if (this.safePageIndex() < last) {
+      this.pageIndex.set(last);
+    }
   }
 
   protected onSearchInput(event: Event): void {
     this.searchQuery.set((event.target as HTMLInputElement).value);
+    this.pageIndex.set(0);
   }
 
   protected onStatusFilterChange(value: RecordStatusFilter | null): void {
     this.statusFilter.set(value ?? 'active');
+    this.pageIndex.set(0);
     this.loadActiveTabData();
   }
 
   protected onSubCategoryFilterChange(categoryId: number | null): void {
     this.subCategoryFilterCategoryId.set(categoryId ?? null);
+    this.pageIndex.set(0);
     this.loadSubCategories();
   }
 
@@ -317,18 +352,15 @@ export class ProductManagement implements OnInit, OnDestroy {
     const catId = categoryId ?? null;
     this.productFilterCategoryId.set(catId);
     this.productFilterSubCategoryId.set(null);
+    this.pageIndex.set(0);
     this.loadProductFilterSubCategories(catId);
     this.loadProducts();
   }
 
   protected onProductSubCategoryFilterChange(subCategoryId: number | null): void {
     this.productFilterSubCategoryId.set(subCategoryId ?? null);
+    this.pageIndex.set(0);
     this.loadProducts();
-  }
-
-  protected onStockProductFilterChange(productId: number | null): void {
-    this.stockFilterProductId.set(productId ?? null);
-    this.loadStocks();
   }
 
   protected dismissNotice(): void {
@@ -447,43 +479,6 @@ export class ProductManagement implements OnInit, OnDestroy {
         error: (err) => {
           this.isModalLoading.set(false);
           this.handleModalLoadError(err, 'Unable to load product details.');
-        },
-      });
-  }
-
-  protected openEditStock(item: ProductStockRecord): void {
-    this.modalError.set(null);
-    this.isModalLoading.set(true);
-    this.formModal.set({ tab: 'stock', mode: 'edit', id: item.id });
-
-    this.apiService
-      .getById<any>(this.buildEndpoint(`GetProductStockById/${item.id}`))
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (response) => {
-          this.isModalLoading.set(false);
-          const detail = this.unwrapItem<ProductStockRecord>(response);
-          if (!detail) {
-            this.modalError.set('Unable to load product stock details.');
-            return;
-          }
-          const total = this.calculateStockTotal(detail.qty, detail.price);
-          this.stockForm.reset(
-            {
-              productId: detail.productId,
-              qty: detail.qty,
-              unit: detail.unit ?? '',
-              price: detail.price,
-              total,
-              remarks: detail.remarks ?? '',
-              isActive: detail.isActive,
-            },
-            { emitEvent: false },
-          );
-        },
-        error: (err) => {
-          this.isModalLoading.set(false);
-          this.handleModalLoadError(err, 'Unable to load product stock details.');
         },
       });
   }
@@ -618,55 +613,6 @@ export class ProductManagement implements OnInit, OnDestroy {
       });
   }
 
-  protected openViewStock(item: ProductStockRecord): void {
-    this.modalError.set(null);
-    this.isModalLoading.set(true);
-    this.viewModal.set({
-      tab: 'stock',
-      title: 'Product Stock Details',
-      isActive: item.isActive,
-      fields: [],
-    });
-
-    this.apiService
-      .getById<any>(this.buildEndpoint(`GetProductStockById/${item.id}`))
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (response) => {
-          this.isModalLoading.set(false);
-          const detail = this.unwrapItem<ProductStockRecord>(response);
-          if (!detail) {
-            this.modalError.set('Unable to load product stock details.');
-            return;
-          }
-          this.viewModal.set({
-            tab: 'stock',
-            title: 'Product Stock Details',
-            isActive: detail.isActive,
-            fields: [
-              {
-                label: 'Product',
-                value: detail.productCode
-                  ? `${detail.productName ?? 'Product'} (${detail.productCode})`
-                  : detail.productName || `#${detail.productId}`,
-              },
-              { label: 'Quantity', value: String(detail.qty) },
-              { label: 'Unit', value: detail.unit || '—' },
-              { label: 'Price', value: this.formatCurrency(detail.price) },
-              { label: 'Stock Total (Qty × Price)', value: this.formatCurrency(detail.total) },
-              { label: 'Remarks', value: detail.remarks || '—' },
-              { label: 'Status', value: detail.isActive ? 'Active' : 'Inactive' },
-              { label: 'Updated Date', value: this.formatDate(detail.updatedDate) },
-            ],
-          });
-        },
-        error: (err) => {
-          this.isModalLoading.set(false);
-          this.handleModalLoadError(err, 'Unable to load product stock details.');
-        },
-      });
-  }
-
   protected openDeleteModal(tab: ProductManagementTab, id: number, label: string): void {
     this.deleteError.set(null);
     this.deleteModal.set({ tab, id, label });
@@ -717,13 +663,13 @@ export class ProductManagement implements OnInit, OnDestroy {
       const request$ =
         modal.mode === 'edit' && modal.id !== null
           ? this.apiService.update(this.buildEndpoint(`UpdateCategory/${modal.id}`), {
-            ...basePayload,
-            updatedBy: currentUserId,
-          })
+              ...basePayload,
+              updatedBy: currentUserId,
+            })
           : this.apiService.create(this.buildEndpoint('SaveCategory'), {
-            ...basePayload,
-            createdBy: currentUserId,
-          });
+              ...basePayload,
+              createdBy: currentUserId,
+            });
 
       request$.pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: any) => {
@@ -764,13 +710,13 @@ export class ProductManagement implements OnInit, OnDestroy {
       const request$ =
         modal.mode === 'edit' && modal.id !== null
           ? this.apiService.update(this.buildEndpoint(`UpdateSubCategory/${modal.id}`), {
-            ...basePayload,
-            updatedBy: currentUserId,
-          })
+              ...basePayload,
+              updatedBy: currentUserId,
+            })
           : this.apiService.create(this.buildEndpoint('SaveSubCategory'), {
-            ...basePayload,
-            createdBy: currentUserId,
-          });
+              ...basePayload,
+              createdBy: currentUserId,
+            });
 
       request$.pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: any) => {
@@ -797,92 +743,44 @@ export class ProductManagement implements OnInit, OnDestroy {
       return;
     }
 
-    if (modal.tab === 'product') {
-      const formValues = this.productForm.getRawValue();
-      const basePayload = {
-        tenantId,
-        productName: (formValues.productName ?? '').trim(),
-        productCode: this.emptyToNull(formValues.productCode),
-        description: this.emptyToNull(formValues.description),
-        categoryId: formValues.categoryId !== null ? Number(formValues.categoryId) : null,
-        subCategoryId: formValues.subCategoryId !== null ? Number(formValues.subCategoryId) : null,
-        brandName: this.emptyToNull(formValues.brandName),
-        productType: this.emptyToNull(formValues.productType),
-        isActive: Boolean(formValues.isActive),
-      };
-
-      const request$ =
-        modal.mode === 'edit' && modal.id !== null
-          ? this.apiService.update(this.buildEndpoint(`UpdateProduct/${modal.id}`), {
-            ...basePayload,
-            updatedBy: currentUserId,
-          })
-          : this.apiService.create(this.buildEndpoint('SaveProduct'), {
-            ...basePayload,
-            createdBy: currentUserId,
-          });
-
-      request$.pipe(takeUntil(this.destroy$)).subscribe({
-        next: (response: any) => {
-          this.isSaving.set(false);
-          if (response?.success === false) {
-            this.modalError.set(response?.message || 'Failed to save product.');
-            return;
-          }
-          const saved = this.unwrapItem<ProductRecord>(response);
-          const name = saved?.productName || basePayload.productName;
-          this.actionNotice.set(
-            modal.mode === 'edit' ? `Updated product "${name}".` : `Created product "${name}".`,
-          );
-          this.closeFormModal();
-          this.loadActiveProducts();
-          this.loadProducts();
-        },
-        error: (err) => {
-          this.isSaving.set(false);
-          this.handleSaveError(err);
-        },
-      });
-      return;
-    }
-
-    const formValues = this.stockForm.getRawValue();
-    const qty = Number(formValues.qty ?? 0);
-    const price = Number(formValues.price ?? 0);
+    const formValues = this.productForm.getRawValue();
     const basePayload = {
       tenantId,
-      productId: Number(formValues.productId),
-      qty,
-      unit: this.emptyToNull(formValues.unit),
-      price,
-      total: this.calculateStockTotal(qty, price),
-      remarks: this.emptyToNull(formValues.remarks),
+      productName: (formValues.productName ?? '').trim(),
+      productCode: this.emptyToNull(formValues.productCode),
+      description: this.emptyToNull(formValues.description),
+      categoryId: formValues.categoryId !== null ? Number(formValues.categoryId) : null,
+      subCategoryId: formValues.subCategoryId !== null ? Number(formValues.subCategoryId) : null,
+      brandName: this.emptyToNull(formValues.brandName),
+      productType: this.emptyToNull(formValues.productType),
       isActive: Boolean(formValues.isActive),
     };
 
     const request$ =
       modal.mode === 'edit' && modal.id !== null
-        ? this.apiService.update(this.buildEndpoint(`UpdateProductStock/${modal.id}`), {
-          ...basePayload,
-          updatedBy: currentUserId,
-        })
-        : this.apiService.create(this.buildEndpoint('SaveProductStock'), {
-          ...basePayload,
-          createdBy: currentUserId,
-        });
+        ? this.apiService.update(this.buildEndpoint(`UpdateProduct/${modal.id}`), {
+            ...basePayload,
+            updatedBy: currentUserId,
+          })
+        : this.apiService.create(this.buildEndpoint('SaveProduct'), {
+            ...basePayload,
+            createdBy: currentUserId,
+          });
 
     request$.pipe(takeUntil(this.destroy$)).subscribe({
       next: (response: any) => {
         this.isSaving.set(false);
         if (response?.success === false) {
-          this.modalError.set(response?.message || 'Failed to save product stock.');
+          this.modalError.set(response?.message || 'Failed to save product.');
           return;
         }
+        const saved = this.unwrapItem<ProductRecord>(response);
+        const name = saved?.productName || basePayload.productName;
         this.actionNotice.set(
-          modal.mode === 'edit' ? 'Updated product stock entry.' : 'Created product stock entry.',
+          modal.mode === 'edit' ? `Updated product "${name}".` : `Created product "${name}".`,
         );
         this.closeFormModal();
-        this.loadStocks();
+        this.loadProducts();
       },
       error: (err) => {
         this.isSaving.set(false);
@@ -906,9 +804,7 @@ export class ProductManagement implements OnInit, OnDestroy {
         ? this.buildEndpoint(`DeleteCategory/${modal.id}${query}`)
         : modal.tab === 'subcategory'
           ? this.buildEndpoint(`DeleteSubCategory/${modal.id}${query}`)
-          : modal.tab === 'product'
-            ? this.buildEndpoint(`DeleteProduct/${modal.id}${query}`)
-            : this.buildEndpoint(`DeleteProductStock/${modal.id}${query}`);
+          : this.buildEndpoint(`DeleteProduct/${modal.id}${query}`);
 
     this.apiService
       .delete(endpoint)
@@ -922,7 +818,7 @@ export class ProductManagement implements OnInit, OnDestroy {
           }
           this.actionNotice.set(`Deactivated "${modal.label}".`);
           this.closeDeleteModal();
-          this.loadActiveDropdownData();
+          this.loadActiveCategories();
           this.loadActiveTabData();
         },
         error: (err) => {
@@ -945,8 +841,6 @@ export class ProductManagement implements OnInit, OnDestroy {
         return `${prefix} Sub Category`;
       case 'product':
         return `${prefix} Product`;
-      case 'stock':
-        return `${prefix} Product Stock`;
     }
   }
 
@@ -958,8 +852,6 @@ export class ProductManagement implements OnInit, OnDestroy {
         return '+ Add Sub Category';
       case 'product':
         return '+ Add Product';
-      case 'stock':
-        return '+ Add Stock';
     }
   }
 
@@ -971,8 +863,6 @@ export class ProductManagement implements OnInit, OnDestroy {
         return 'Search by sub category code, name, or category';
       case 'product':
         return 'Search by product code, name, category, brand, or type';
-      case 'stock':
-        return 'Search by product name, code, unit, or remarks';
     }
   }
 
@@ -988,9 +878,10 @@ export class ProductManagement implements OnInit, OnDestroy {
     this.closeAllModals();
   }
 
-  private loadActiveDropdownData(): void {
-    this.loadActiveCategories();
-    this.loadActiveProducts();
+  private slicePage<T>(items: readonly T[]): T[] {
+    const size = Math.max(1, this.pageSize());
+    const start = this.safePageIndex() * size;
+    return items.slice(start, start + size);
   }
 
   private loadActiveCategories(): void {
@@ -1000,17 +891,6 @@ export class ProductManagement implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => this.activeCategories.set(this.unwrapList<CategoryRecord>(response)),
-        error: (err) => this.handleUnauthorized(err),
-      });
-  }
-
-  private loadActiveProducts(): void {
-    const query = this.buildQuery(this.buildStatusParams('active'));
-    this.apiService
-      .list(this.buildEndpoint(`GetProducts${query}`))
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (response) => this.activeProducts.set(this.unwrapList<ProductRecord>(response)),
         error: (err) => this.handleUnauthorized(err),
       });
   }
@@ -1025,9 +905,6 @@ export class ProductManagement implements OnInit, OnDestroy {
         break;
       case 'product':
         this.loadProducts();
-        break;
-      case 'stock':
-        this.loadStocks();
         break;
     }
   }
@@ -1095,29 +972,6 @@ export class ProductManagement implements OnInit, OnDestroy {
         error: (err) => {
           this.isLoading.set(false);
           this.handleLoadError(err, 'Unable to load products.');
-        },
-      });
-  }
-
-  private loadStocks(): void {
-    this.isLoading.set(true);
-    this.loadError.set(null);
-    const query = this.buildQuery({
-      ...this.buildStatusParams(this.statusFilter()),
-      productId: this.stockFilterProductId() ?? undefined,
-    });
-
-    this.apiService
-      .list(this.buildEndpoint(`GetProductStocks${query}`))
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (response) => {
-          this.isLoading.set(false);
-          this.stocks.set(this.unwrapList<ProductStockRecord>(response));
-        },
-        error: (err) => {
-          this.isLoading.set(false);
-          this.handleLoadError(err, 'Unable to load product stock.');
         },
       });
   }
@@ -1190,32 +1044,6 @@ export class ProductManagement implements OnInit, OnDestroy {
       });
   }
 
-  private setupStockCalculations(): void {
-    this.stockForm.controls.qty.valueChanges
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => this.recalculateStockTotal());
-
-    this.stockForm.controls.price.valueChanges
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => this.recalculateStockTotal());
-  }
-
-  private recalculateStockTotal(): void {
-    const qty = Number(this.stockForm.controls.qty.value ?? 0);
-    const price = Number(this.stockForm.controls.price.value ?? 0);
-    const total = this.calculateStockTotal(qty, price);
-    this.stockForm.controls.total.setValue(total, { emitEvent: false });
-  }
-
-  private calculateStockTotal(qty: number, price: number): number {
-    const q = Number(qty);
-    const p = Number(price);
-    if (!Number.isFinite(q) || !Number.isFinite(p) || q < 0 || p < 0) {
-      return 0;
-    }
-    return Math.round(q * p * 100) / 100;
-  }
-
   private resetTabForm(tab: ProductManagementTab): void {
     if (tab === 'category') {
       this.categoryForm.reset({
@@ -1249,19 +1077,6 @@ export class ProductManagement implements OnInit, OnDestroy {
         },
         { emitEvent: false },
       );
-    } else if (tab === 'stock') {
-      this.stockForm.reset(
-        {
-          productId: null,
-          qty: 1,
-          unit: 'pcs',
-          price: 0,
-          total: 0,
-          remarks: '',
-          isActive: true,
-        },
-        { emitEvent: false },
-      );
     }
   }
 
@@ -1273,8 +1088,6 @@ export class ProductManagement implements OnInit, OnDestroy {
         return this.subCategoryForm;
       case 'product':
         return this.productForm;
-      case 'stock':
-        return this.stockForm;
     }
   }
 
@@ -1284,6 +1097,40 @@ export class ProductManagement implements OnInit, OnDestroy {
     this.deleteModal.set(null);
     this.modalError.set(null);
     this.deleteError.set(null);
+  }
+
+  private buildEndpoint(action: string): string {
+    const tenantId = this.getTenantId();
+    return tenantId !== null ? `Product/${tenantId}/${action}` : `Product/${action}`;
+  }
+
+  private getTenantId(): number | string | null {
+    const currentUser = this.authService.currentUser() as {
+      tenantId?: unknown;
+      TenantId?: unknown;
+    } | null;
+    const authTenantId = currentUser?.tenantId ?? currentUser?.TenantId;
+    if (typeof authTenantId === 'number' || typeof authTenantId === 'string') {
+      if (authTenantId !== '') {
+        return authTenantId;
+      }
+    }
+    try {
+      const stored = JSON.parse(globalThis.localStorage?.getItem('pm_current_user') || '{}');
+      const userTenantId = stored?.tenantId ?? stored?.TenantId ?? stored?.tenant_id;
+      if (userTenantId !== undefined && userTenantId !== null && userTenantId !== '') {
+        return userTenantId;
+      }
+      const fallbackTenantId =
+        globalThis.localStorage?.getItem('pm_tenant_id') ??
+        globalThis.localStorage?.getItem('tenantId');
+      if (fallbackTenantId !== null && fallbackTenantId !== '') {
+        return fallbackTenantId;
+      }
+    } catch {
+      return null;
+    }
+    return null;
   }
 
   private buildStatusParams(status: RecordStatusFilter): Record<string, boolean | undefined> {
@@ -1337,40 +1184,6 @@ export class ProductManagement implements OnInit, OnDestroy {
     if (err instanceof HttpErrorResponse && err.status === 401) {
       void this.router.navigate(['/login']);
     }
-  }
-
-  private buildEndpoint(action: string): string {
-    const tenantId = this.getTenantId();
-    return tenantId !== null ? `Product/${tenantId}/${action}` : `Product/${action}`;
-  }
-
-  private getTenantId(): number | string | null {
-    const currentUser = this.authService.currentUser() as {
-      tenantId?: unknown;
-      TenantId?: unknown;
-    } | null;
-    const authTenantId = currentUser?.tenantId ?? currentUser?.TenantId;
-    if (typeof authTenantId === 'number' || typeof authTenantId === 'string') {
-      if (authTenantId !== '') {
-        return authTenantId;
-      }
-    }
-    try {
-      const stored = JSON.parse(globalThis.localStorage?.getItem('pm_current_user') || '{}');
-      const userTenantId = stored?.tenantId ?? stored?.TenantId ?? stored?.tenant_id;
-      if (userTenantId !== undefined && userTenantId !== null && userTenantId !== '') {
-        return userTenantId;
-      }
-      const fallbackTenantId =
-        globalThis.localStorage?.getItem('pm_tenant_id') ??
-        globalThis.localStorage?.getItem('tenantId');
-      if (fallbackTenantId !== null && fallbackTenantId !== '') {
-        return fallbackTenantId;
-      }
-    } catch {
-      return null;
-    }
-    return null;
   }
 
   private handleLoadError(err: unknown, fallback: string): void {
@@ -1437,13 +1250,6 @@ export class ProductManagement implements OnInit, OnDestroy {
   private emptyToNull(value: string | null | undefined): string | null {
     const trimmed = (value ?? '').trim();
     return trimmed.length > 0 ? trimmed : null;
-  }
-
-  private formatCurrency(value: number): string {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(value ?? 0);
   }
 
   private formatDate(iso: string | null | undefined): string {

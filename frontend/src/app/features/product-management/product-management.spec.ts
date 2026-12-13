@@ -52,13 +52,10 @@ describe('ProductManagement', () => {
     },
   ];
 
-  function flushInitialLoads(): void {
+  function flushInitialCategories(): void {
     httpTesting
       .match('http://localhost:5050/api/Product/GetCategories?isActive=true&includeAll=false')
       .forEach((req) => req.flush(mockCategories));
-    httpTesting
-      .match('http://localhost:5050/api/Product/GetProducts?isActive=true&includeAll=false')
-      .forEach((req) => req.flush(mockProducts));
   }
 
   beforeEach(async () => {
@@ -83,10 +80,18 @@ describe('ProductManagement', () => {
     localStorage.clear();
   });
 
-  it('should render all four tabs and load data via CommanService API endpoints', () => {
+  it('should render the three tabs (without Product Stock) and paginate rows inline', () => {
     const fixture = TestBed.createComponent(ProductManagement);
     fixture.detectChanges();
-    flushInitialLoads();
+
+    const manyCategories = Array.from({ length: 7 }, (_, i) => ({
+      ...mockCategories[0],
+      id: i + 1,
+      categoryName: `Category ${i + 1}`,
+    }));
+    httpTesting
+      .match('http://localhost:5050/api/Product/GetCategories?isActive=true&includeAll=false')
+      .forEach((req) => req.flush(manyCategories));
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
@@ -95,56 +100,34 @@ describe('ProductManagement', () => {
       'Category Master',
       'Sub Category Master',
       'Product Master',
-      'Product Stock',
     ]);
-    expect(compiled.textContent).toContain('Electronics');
+    expect(compiled.querySelector('.custom-paginator')).toBeTruthy();
+    expect(compiled.querySelectorAll('tbody tr').length).toBe(7);
 
-    // Switch to Product Stock tab
-    tabButtons[3].click();
+    const pageSizeSelect = compiled.querySelector<HTMLSelectElement>('.page-size-select')!;
+    pageSizeSelect.value = '5';
+    pageSizeSelect.dispatchEvent(new Event('change'));
     fixture.detectChanges();
+    expect(compiled.querySelectorAll('tbody tr').length).toBe(5);
 
-    const stocksReq = httpTesting.expectOne(
-      'http://localhost:5050/api/Product/GetProductStocks?isActive=true&includeAll=false',
-    );
-    stocksReq.flush([
-      {
-        id: 100,
-        productId: 10,
-        productName: 'Mechanical Keyboard',
-        productCode: 'PRD-010',
-        qty: 3,
-        unit: 'pcs',
-        price: 50,
-        total: 150,
-        remarks: 'Initial stock',
-        isActive: true,
-        createdBy: 1,
-        createdDate: '2026-01-13T09:00:00Z',
-        updatedBy: null,
-        updatedDate: null,
-      },
-    ]);
+    compiled.querySelector<HTMLButtonElement>('button[aria-label="Next page"]')!.click();
     fixture.detectChanges();
-
-    expect(compiled.querySelector('table[aria-label="Product Stock table"]')).toBeTruthy();
-    expect(compiled.textContent).toContain('Mechanical Keyboard');
-    expect(compiled.textContent).toContain('$150.00');
+    expect(compiled.querySelectorAll('tbody tr').length).toBe(2);
+    expect(compiled.textContent).toContain('Category 6');
   });
 
   it('should create, view, edit (with editable isActive), and soft-delete a Category via API', () => {
     const fixture = TestBed.createComponent(ProductManagement);
     const component = fixture.componentInstance as any;
     fixture.detectChanges();
-    flushInitialLoads();
+    flushInitialCategories();
     fixture.detectChanges();
 
-    // Open Add modal & check validation
     component.openAddModal();
     fixture.detectChanges();
     component.onSaveForm();
     expect(component.categoryForm.invalid).toBe(true);
 
-    // Create category with explicit isActive = false
     component.categoryForm.setValue({
       categoryName: 'Furniture',
       description: 'Office desks',
@@ -174,9 +157,8 @@ describe('ProductManagement', () => {
       updatedBy: null,
       updatedDate: null,
     });
-    flushInitialLoads();
+    flushInitialCategories();
 
-    // View category via GetCategoryById
     component.openViewCategory(mockCategories[0]);
     const viewReq = httpTesting.expectOne('http://localhost:5050/api/Product/GetCategoryById/1');
     expect(viewReq.request.method).toBe('GET');
@@ -185,7 +167,6 @@ describe('ProductManagement', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Category Details');
     component.closeViewModal();
 
-    // Edit category & toggle isActive to false
     component.openEditCategory(mockCategories[0]);
     const editGetReq = httpTesting.expectOne('http://localhost:5050/api/Product/GetCategoryById/1');
     editGetReq.flush(mockCategories[0]);
@@ -204,9 +185,8 @@ describe('ProductManagement', () => {
       updatedBy: 1,
     });
     updateReq.flush({ ...mockCategories[0], categoryName: 'Electronics Pro', isActive: false });
-    flushInitialLoads();
+    flushInitialCategories();
 
-    // Soft delete category
     component.openDeleteModal('category', 1, 'Electronics Pro');
     component.confirmSoftDelete();
 
@@ -215,14 +195,14 @@ describe('ProductManagement', () => {
     );
     expect(delReq.request.method).toBe('DELETE');
     delReq.flush({ message: 'Category with id 1 deactivated successfully.' });
-    flushInitialLoads();
+    flushInitialCategories();
   });
 
   it('should load dependent subcategories from API when Category changes in Product Master', () => {
     const fixture = TestBed.createComponent(ProductManagement);
     const component = fixture.componentInstance as any;
     fixture.detectChanges();
-    flushInitialLoads();
+    flushInitialCategories();
 
     component.selectTab('product');
     httpTesting
@@ -260,57 +240,6 @@ describe('ProductManagement', () => {
     expect(component.productFormSubCategories().length).toBe(1);
   });
 
-  it('should calculate Stock Total = Qty * Price and submit via SaveProductStock', () => {
-    const fixture = TestBed.createComponent(ProductManagement);
-    const component = fixture.componentInstance as any;
-    fixture.detectChanges();
-    flushInitialLoads();
-
-    component.selectTab('stock');
-    httpTesting
-      .expectOne('http://localhost:5050/api/Product/GetProductStocks?isActive=true&includeAll=false')
-      .flush([]);
-
-    component.openAddModal();
-    component.stockForm.patchValue({
-      productId: 10,
-      qty: 4,
-      unit: 'pcs',
-      price: 25.5,
-      remarks: 'Restock',
-      isActive: true,
-    });
-
-    expect(component.stockForm.controls.total.value).toBe(102);
-
-    component.onSaveForm();
-    const saveStockReq = httpTesting.expectOne('http://localhost:5050/api/Product/SaveProductStock');
-    expect(saveStockReq.request.method).toBe('POST');
-    expect(saveStockReq.request.body).toEqual({
-      tenantId: null,
-      productId: 10,
-      qty: 4,
-      unit: 'pcs',
-      price: 25.5,
-      total: 102,
-      remarks: 'Restock',
-      isActive: true,
-      createdBy: 1,
-    });
-    saveStockReq.flush({
-      id: 101,
-      ...saveStockReq.request.body,
-      productName: 'Mechanical Keyboard',
-      productCode: 'PRD-010',
-      createdDate: '2026-02-01T10:00:00Z',
-      updatedBy: null,
-      updatedDate: null,
-    });
-    httpTesting
-      .expectOne('http://localhost:5050/api/Product/GetProductStocks?isActive=true&includeAll=false')
-      .flush([]);
-  });
-
   it('should include TenantId in URL path and payloads when tenantId is present in pm_current_user', () => {
     localStorage.setItem(
       'pm_current_user',
@@ -324,9 +253,6 @@ describe('ProductManagement', () => {
     httpTesting
       .match('http://localhost:5050/api/Product/42/GetCategories?isActive=true&includeAll=false')
       .forEach((req) => req.flush(mockCategories));
-    httpTesting
-      .match('http://localhost:5050/api/Product/42/GetProducts?isActive=true&includeAll=false')
-      .forEach((req) => req.flush(mockProducts));
 
     component.openAddModal();
     component.categoryForm.setValue({
@@ -357,8 +283,5 @@ describe('ProductManagement', () => {
     httpTesting
       .match('http://localhost:5050/api/Product/42/GetCategories?isActive=true&includeAll=false')
       .forEach((req) => req.flush(mockCategories));
-    httpTesting
-      .match('http://localhost:5050/api/Product/42/GetProducts?isActive=true&includeAll=false')
-      .forEach((req) => req.flush(mockProducts));
   });
 });
