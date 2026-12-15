@@ -1,0 +1,202 @@
+<main class="pm-list-page">
+  <section class="pm-list-card add-distributor-card" aria-labelledby="add-distributor-heading">
+    <header class="pm-list-header">
+      <div>
+        <h1 id="add-distributor-heading" class="pm-list-title">
+          {{ isEditMode() ? 'Edit Distributor' : 'Add Distributor' }}
+        </h1>
+        <p class="pm-list-subtitle">
+          {{
+            isEditMode()
+              ? 'Update supplier, customer, or dual-role distributor details'
+              : 'Create a new supplier, customer, or dual-role distributor'
+          }}
+        </p>
+      </div>
+    </header>
+
+    @if (loadError(); as err) {
+      <div class="pm-state-box pm-state-box--error" role="alert">
+        <p>{{ err }}</p>
+        <button type="button" class="pm-pill-btn" (click)="retryLoad()">Try again</button>
+      </div>
+    } @else if (isLoading()) {
+      <div class="pm-state-box" role="status" aria-live="polite">
+        <p>Loading distributor details...</p>
+      </div>
+    } @else {
+      <form
+        class="pm-modal-form add-distributor-form"
+        [formGroup]="addDistributorForm"
+        (ngSubmit)="onSubmit()"
+        novalidate
+      >
+        @if (formError(); as err) {
+          <p class="pm-modal-banner" role="alert">{{ err }}</p>
+        }
+
+        <div class="pm-form-grid-3">
+          <div class="pm-modal-field">
+            <label for="add-dist-name">Distributor Name</label>
+            <input
+              id="add-dist-name"
+              type="text"
+              placeholder="e.g. Global Supply Co."
+              formControlName="distributorName"
+              [attr.aria-invalid]="hasError('distributorName')"
+            />
+            @if (hasError('distributorName', 'required')) {
+              <p class="pm-modal-error" role="alert">Distributor name is required.</p>
+            } @else if (hasError('distributorName', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 150 characters allowed.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="add-dist-mobile">Mobile Number</label>
+            <input
+              id="add-dist-mobile"
+              type="tel"
+              placeholder="e.g. 9876543210"
+              formControlName="mobileNumber"
+              [attr.aria-invalid]="hasError('mobileNumber')"
+            />
+            @if (hasError('mobileNumber', 'required')) {
+              <p class="pm-modal-error" role="alert">Mobile number is required.</p>
+            } @else if (hasError('mobileNumber', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 15 characters allowed.</p>
+            } @else if (hasError('mobileNumber', 'pattern')) {
+              <p class="pm-modal-error" role="alert">Enter a valid 7-15 digit mobile number.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="add-dist-type">Distributor Type</label>
+            <ng-select
+              class="pm-select"
+              labelForId="add-dist-type"
+              [items]="typeOptions"
+              bindLabel="label"
+              bindValue="value"
+              [clearable]="false"
+              [searchable]="false"
+              formControlName="distributorType"
+              [attr.aria-invalid]="hasError('distributorType')"
+            ></ng-select>
+            @if (hasError('distributorType', 'required')) {
+              <p class="pm-modal-error" role="alert">Distributor type is required.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="add-dist-email">E-mail</label>
+            <input
+              id="add-dist-email"
+              type="email"
+              placeholder="Optional e-mail address"
+              formControlName="email"
+              [attr.aria-invalid]="hasError('email')"
+            />
+            @if (hasError('email', 'email')) {
+              <p class="pm-modal-error" role="alert">Enter a valid e-mail address.</p>
+            } @else if (hasError('email', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 150 characters allowed.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="add-dist-city">City</label>
+            <input
+              id="add-dist-city"
+              type="text"
+              placeholder="Optional city"
+              formControlName="city"
+              [attr.aria-invalid]="hasError('city')"
+            />
+            @if (hasError('city', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 100 characters allowed.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="add-dist-state">State</label>
+            <input
+              id="add-dist-state"
+              type="text"
+              placeholder="Optional state"
+              formControlName="state"
+              [attr.aria-invalid]="hasError('state')"
+            />
+            @if (hasError('state', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 100 characters allowed.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="add-dist-pincode">Pincode</label>
+            <input
+              id="add-dist-pincode"
+              type="text"
+              placeholder="Optional pincode"
+              formControlName="pincode"
+              [attr.aria-invalid]="hasError('pincode')"
+            />
+            @if (hasError('pincode', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 10 characters allowed.</p>
+            }
+          </div>
+
+          <div
+            class="pm-modal-field"
+            [class.pm-modal-field--span-2]="!isEditMode()"
+          >
+            <label for="add-dist-address">Address</label>
+            <input
+              id="add-dist-address"
+              type="text"
+              placeholder="Optional street address"
+              formControlName="address"
+              [attr.aria-invalid]="hasError('address')"
+            />
+            @if (hasError('address', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 500 characters allowed.</p>
+            }
+          </div>
+
+          @if (isEditMode()) {
+            <div class="pm-modal-field">
+              <label for="add-dist-status">Status</label>
+              <ng-select
+                class="pm-select"
+                labelForId="add-dist-status"
+                [items]="activeFieldOptions"
+                bindLabel="label"
+                bindValue="value"
+                [clearable]="false"
+                [searchable]="false"
+                formControlName="isActive"
+              ></ng-select>
+            </div>
+          }
+        </div>
+
+        <div class="add-distributor-footer">
+          <a class="pm-btn pm-btn--secondary add-distributor-cancel" routerLink="/distributor-master">
+            Cancel
+          </a>
+          <button
+            type="submit"
+            class="pm-btn pm-btn--primary"
+            [disabled]="isSaving() || isLoading() || !tenantId()"
+          >
+            @if (isSaving()) {
+              Saving...
+            } @else {
+              {{ isEditMode() ? 'Update Distributor' : 'Save Distributor' }}
+            }
+          </button>
+        </div>
+      </form>
+    }
+  </section>
+</main>

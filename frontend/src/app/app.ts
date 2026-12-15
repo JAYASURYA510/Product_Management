@@ -16,7 +16,9 @@ export class App {
 
   protected readonly title = signal('ProductMangement');
   protected readonly isAuthenticated = this.authService.isAuthenticated;
-  protected readonly isSidebarOpen = signal(true);
+  protected readonly isSidebarOpen = signal(
+    typeof window !== 'undefined' ? window.innerWidth > 768 : true,
+  );
 
   protected toggleSidebar(): void {
     this.isSidebarOpen.update((open) => !open);

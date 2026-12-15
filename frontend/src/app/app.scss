@@ -29,3 +29,18 @@
 app-footer {
   margin-top: auto;
 }
+
+.mobile-sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    background-color: rgba(31, 38, 30, 0.35);
+    backdrop-filter: blur(1px);
+  }
+}

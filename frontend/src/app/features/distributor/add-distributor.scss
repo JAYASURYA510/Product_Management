@@ -1,0 +1,32 @@
+:host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.add-distributor-card {
+  width: 100%;
+  max-width: 100%;
+}
+
+.add-distributor-form {
+  gap: 14px;
+}
+
+.add-distributor-footer {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #eef0eb;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.add-distributor-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}

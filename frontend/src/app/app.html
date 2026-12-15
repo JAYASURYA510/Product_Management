@@ -1,5 +1,12 @@
 <div class="app-shell">
   @if (isAuthenticated()) {
+    @if (isSidebarOpen()) {
+      <div
+        class="mobile-sidebar-backdrop"
+        aria-hidden="true"
+        (click)="closeSidebarOnMobile()"
+      ></div>
+    }
     <app-sidebar
       [isOpen]="isSidebarOpen()"
       (linkClicked)="closeSidebarOnMobile()"
@@ -12,7 +19,7 @@
         (toggleSidebar)="toggleSidebar()"
       />
     }
-    <div class="app-main">
+    <div class="app-main" (click)="closeSidebarOnMobile()">
       <router-outlet />
     </div>
     @if (isAuthenticated()) {
