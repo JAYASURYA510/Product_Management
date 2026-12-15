@@ -13,6 +13,8 @@ namespace ProductMangement.Api.Data
             services.AddScoped<IMenuRepository, MenuRepository>();
             services.AddScoped<IProductRepository, ProductRepository>();
             services.AddScoped<ICompanyDetailsRepository, CompanyDetailsRepository>();
+            services.AddScoped<IStockTransactionRepository, StockTransactionRepository>();
+            services.AddScoped<IDistributorRepository, DistributorRepository>();
             return services;
         }
     }

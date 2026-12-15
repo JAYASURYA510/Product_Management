@@ -15,6 +15,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<SubCategoryMst> SubCategoryMst { get; set; }
     public DbSet<ProductStock> ProductStock { get; set; }
     public DbSet<CompanyMst> CompanyMst { get; set; }
+    public DbSet<StockTransaction> StockTransaction { get; set; }
+    public DbSet<Distributor> Distributor { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
