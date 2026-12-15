@@ -8,12 +8,12 @@ describe('Footer', () => {
     }).compileComponents();
   });
 
-  it('should render only copyright reserved by ProductMangement', () => {
+  it('should render only copyright reserved by Thiran Labs', () => {
     const fixture = TestBed.createComponent(Footer);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.textContent?.trim()).toContain('Copyright reserved by ProductMangement.');
+    expect(compiled.textContent?.trim()).toContain('Copyright reserved by Thiran Labs.');
     expect(compiled.querySelector('nav')).toBeNull();
     expect(compiled.querySelectorAll('a').length).toBe(0);
   });
