@@ -56,4 +56,11 @@ public sealed class ProductStock
     
     [Column("tenant_id")]
     public Guid TenantId { get; set; } = Guid.Empty;
+
+    [Precision(18, 3)]
+    [Column("total_qty")]
+    public decimal TotalQty { get; set; } = 0m;
+
+    [Column("unit_type")]
+    public string UnitType { get; set; } = string.Empty;
 }

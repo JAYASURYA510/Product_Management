@@ -20,6 +20,25 @@ namespace ProductMangement.Api.Repository
             this.mapper = mapper;
         }
 
+        public async Task<List<AvailableStockResponse>> GetAvailableStockAsync(Guid tenantId)
+        {
+            var stockData = await context.ProductStock
+                .Where(s => s.TenantId == tenantId && s.IsActive)
+                .Include(s => s.Product)
+                .ToListAsync();
+
+            return stockData.Select(s => new AvailableStockResponse
+            {
+                ProductId = s.ProductId,
+                ProductName = s.Product?.ProductName ?? string.Empty,
+                AvailableQty = s.Qty,
+                TotalQty = s.TotalQty,
+                Price = s.Price,
+                Total = s.Total,
+                Unit = s.Unit
+            }).ToList();
+        }
+
         public Task<(bool Success, string Message, StockTransaction? Data)>ImportStockAsync(StockTransactionRequest request, Guid tenantId, int userId)
         {
             return ProcessStockAsync(request, tenantId, userId, "IMPORT");
@@ -64,6 +83,8 @@ namespace ProductMangement.Api.Repository
 
                 decimal stockBefore = stock?.Qty ?? 0;
                 decimal stockAfter;
+                
+                decimal totalQty = Math.Round(request.Qty * decimal.Parse(request.Unit),2,MidpointRounding.AwayFromZero);
 
                 if (transactionType == "IMPORT")
                 {
@@ -82,7 +103,9 @@ namespace ProductMangement.Api.Repository
                           IsActive = true,
                           TenantId = tenantId,
                           CreatedBy = userId,
-                          CreatedDate = DateTime.UtcNow
+                          CreatedDate = DateTime.UtcNow,
+                          TotalQty = totalQty,
+                          UnitType = request.UnitType
                         };
 
                     context.ProductStock.Add(stock);

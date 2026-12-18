@@ -3,6 +3,7 @@ import { Directive, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
+import { unitTypes } from '../../enum/unitType';
 import {
   InventoryDistributorOption,
   InventoryProductOption,
@@ -23,6 +24,7 @@ export abstract class StockTransactionBase implements OnInit, OnDestroy {
   protected readonly tenantId = signal<string | null>(null);
   protected readonly products = signal<InventoryProductOption[]>([]);
   protected readonly distributors = signal<InventoryDistributorOption[]>([]);
+  protected readonly unitTypeOptions = unitTypes;
 
   protected readonly isLoadingLookups = signal(false);
   protected readonly isSubmitting = signal(false);
@@ -35,13 +37,24 @@ export abstract class StockTransactionBase implements OnInit, OnDestroy {
     distributorId: [null as string | null, [Validators.required]],
     transactionDate: [this.todayDateInput(), [Validators.required]],
     qty: [null as number | null, [Validators.required, Validators.min(0.01)]],
-    unit: ['', [Validators.maxLength(20)]],
+    unit: [null as number | null, [Validators.required, Validators.min(0.01)]],
+    unitType: [null as string | null, [Validators.required]],
     price: [null as number | null, [Validators.required, Validators.min(0)]],
     remarks: ['', [Validators.maxLength(250)]],
   });
 
   protected readonly qtyValue = signal<number>(0);
+  protected readonly unitValue = signal<number>(0);
   protected readonly priceValue = signal<number>(0);
+
+  protected readonly computedTotalQty = computed(() => {
+    const qty = Number(this.qtyValue());
+    const unit = Number(this.unitValue());
+    if (!Number.isFinite(qty) || !Number.isFinite(unit) || qty < 0 || unit < 0) {
+      return 0;
+    }
+    return Math.round(qty * unit * 100) / 100;
+  });
 
   protected readonly computedTotal = computed(() => {
     const qty = Number(this.qtyValue());
@@ -60,6 +73,10 @@ export abstract class StockTransactionBase implements OnInit, OnDestroy {
     this.inventoryForm.controls.qty.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe((value) => this.qtyValue.set(Number(value ?? 0)));
+
+    this.inventoryForm.controls.unit.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((value) => this.unitValue.set(Number(value ?? 0)));
 
     this.inventoryForm.controls.price.valueChanges
       .pipe(takeUntil(this.destroy$))
@@ -149,6 +166,7 @@ export abstract class StockTransactionBase implements OnInit, OnDestroy {
       qty,
       price,
       unit: this.emptyToNull(raw.unit),
+      unitType: this.emptyToNull(raw.unitType),
       distributorId,
       remarks: this.emptyToNull(raw.remarks),
       transactionDate: txDateIso,
@@ -205,11 +223,13 @@ export abstract class StockTransactionBase implements OnInit, OnDestroy {
       distributorId: null,
       transactionDate: this.todayDateInput(),
       qty: null,
-      unit: '',
+      unit: null,
+      unitType: null,
       price: null,
       remarks: '',
     });
     this.qtyValue.set(0);
+    this.unitValue.set(0);
     this.priceValue.set(0);
   }
 
@@ -236,8 +256,8 @@ export abstract class StockTransactionBase implements OnInit, OnDestroy {
     return `${year}-${month}-${day}`;
   }
 
-  private emptyToNull(value: string | null | undefined): string | null {
-    const trimmed = (value ?? '').trim();
+  private emptyToNull(value: string | number | null | undefined): string | null {
+    const trimmed = String(value ?? '').trim();
     return trimmed.length > 0 ? trimmed : null;
   }
 }

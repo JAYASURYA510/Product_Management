@@ -6,14 +6,14 @@
         <p class="pm-list-subtitle">Record outgoing stock dispatches to customers or distributors</p>
       </div>
 
-      <button
+      <!-- <button
         type="button"
         class="pm-pill-btn pm-pill-btn--secondary"
         [disabled]="isLoadingLookups() || isSubmitting()"
         (click)="loadLookups()"
       >
         {{ isLoadingLookups() ? 'Refreshing...' : 'Refresh Lists' }}
-      </button>
+      </button> -->
     </header>
 
     @if (actionNotice(); as notice) {
@@ -54,7 +54,9 @@
 
         <div class="pm-form-grid-3">
           <div class="pm-modal-field">
-            <label for="outward-product">Product</label>
+            <label for="outward-product">
+              Product <span class="pm-required" aria-hidden="true">*</span>
+            </label>
             <ng-select
               class="pm-select"
               labelForId="outward-product"
@@ -72,7 +74,9 @@
           </div>
 
           <div class="pm-modal-field">
-            <label for="outward-distributor">Customer / Distributor</label>
+            <label for="outward-distributor">
+              Customer / Distributor <span class="pm-required" aria-hidden="true">*</span>
+            </label>
             <ng-select
               class="pm-select"
               labelForId="outward-distributor"
@@ -90,7 +94,9 @@
           </div>
 
           <div class="pm-modal-field">
-            <label for="outward-date">Transaction Date</label>
+            <label for="outward-date">
+              Transaction Date <span class="pm-required" aria-hidden="true">*</span>
+            </label>
             <input
               id="outward-date"
               type="date"
@@ -103,7 +109,9 @@
           </div>
 
           <div class="pm-modal-field">
-            <label for="outward-qty">Quantity</label>
+            <label for="outward-qty">
+              Quantity <span class="pm-required" aria-hidden="true">*</span>
+            </label>
             <input
               id="outward-qty"
               type="number"
@@ -121,21 +129,60 @@
           </div>
 
           <div class="pm-modal-field">
-            <label for="outward-unit">Unit</label>
+            <label for="outward-unit">
+              Unit <span class="pm-required" aria-hidden="true">*</span>
+            </label>
             <input
               id="outward-unit"
-              type="text"
-              placeholder="e.g. PCS, KG, BOX"
+              type="number"
+              min="0.01"
+              step="any"
+              placeholder="0"
               formControlName="unit"
               [attr.aria-invalid]="hasError('unit')"
             />
-            @if (hasError('unit', 'maxlength')) {
-              <p class="pm-modal-error" role="alert">Maximum 20 characters allowed.</p>
+            @if (hasError('unit', 'required')) {
+              <p class="pm-modal-error" role="alert">Unit is required.</p>
+            } @else if (hasError('unit', 'min')) {
+              <p class="pm-modal-error" role="alert">Unit must be greater than 0.</p>
             }
           </div>
 
           <div class="pm-modal-field">
-            <label for="outward-price">Unit Price</label>
+            <label for="outward-unit-type">
+              Unit Type <span class="pm-required" aria-hidden="true">*</span>
+            </label>
+            <ng-select
+              class="pm-select"
+              labelForId="outward-unit-type"
+              [items]="unitTypeOptions"
+              bindLabel="name"
+              bindValue="name"
+              [clearable]="true"
+              placeholder="Select unit type"
+              formControlName="unitType"
+              [attr.aria-invalid]="hasError('unitType')"
+            ></ng-select>
+            @if (hasError('unitType', 'required')) {
+              <p class="pm-modal-error" role="alert">Unit type is required.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="outward-total-qty">Total Quantity</label>
+            <input
+              id="outward-total-qty"
+              type="text"
+              disabled
+              [value]="computedTotalQty()"
+              aria-label="Calculated total quantity"
+            />
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="outward-price">
+              Unit Price <span class="pm-required" aria-hidden="true">*</span>
+            </label>
             <input
               id="outward-price"
               type="number"
@@ -146,7 +193,7 @@
               [attr.aria-invalid]="hasError('price')"
             />
             @if (hasError('price', 'required')) {
-              <p class="pm-modal-error" role="alert">Price is required.</p>
+              <p class="pm-modal-error" role="alert">Unit price is required.</p>
             } @else if (hasError('price', 'min')) {
               <p class="pm-modal-error" role="alert">Price cannot be negative.</p>
             }
@@ -157,13 +204,13 @@
             <input
               id="outward-total"
               type="text"
-              readonly
+              disabled
               [value]="computedTotal() | currency: 'INR' : 'symbol' : '1.2-2'"
               aria-label="Calculated total amount"
             />
           </div>
 
-          <div class="pm-modal-field pm-modal-field--span-2">
+          <div class="pm-modal-field pm-modal-field--full">
             <label for="outward-remarks">Remarks</label>
             <input
               id="outward-remarks"

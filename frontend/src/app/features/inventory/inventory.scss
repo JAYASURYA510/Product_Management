@@ -55,11 +55,18 @@
 .inventory-form {
   gap: 14px;
 
-  input[readonly] {
+  .pm-required {
+    color: #b44c43;
+    margin-left: 2px;
+  }
+
+  input[readonly],
+  input:disabled {
     background-color: #eef1ec;
     color: #344433;
     font-weight: 700;
-    cursor: default;
+    cursor: not-allowed;
+    opacity: 0.9;
   }
 }
 

@@ -19,6 +19,7 @@ export interface StockTransactionPayload {
   qty: number;
   price: number;
   unit: string | null;
+  unitType?: string | null;
   distributorId: string;
   remarks: string | null;
   transactionDate: string;

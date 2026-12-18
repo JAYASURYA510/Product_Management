@@ -102,35 +102,33 @@ namespace ProductMangement.Api.Repository
             static bool HasParent(MenuMst menu) => menu.ParentId.HasValue && menu.ParentId.Value > 0;
 
             var childMenus = menus.Where(HasParent).ToList();
-            var groupedParentIds = childMenus.Select(m => m.ParentId!.Value).ToHashSet();
+            var topLevelMenus = menus.Where(m => !HasParent(m)).ToList();
+            var topLevelById = topLevelMenus.ToDictionary(m => m.Id);
 
-            var parentRowsById = menus
-                .Where(m => !HasParent(m) && groupedParentIds.Contains(m.Id))
-                .ToDictionary(m => m.Id);
-
+            var matchedParentRowIds = new HashSet<int>();
             var result = new List<MenuDto>();
-
-            foreach (var menu in menus.Where(m => !HasParent(m) && !groupedParentIds.Contains(m.Id)))
-            {
-                result.Add(MapMenuDetails(menu));
-            }
 
             foreach (var group in childMenus.GroupBy(m => m.ParentId!.Value))
             {
                 var parentId = group.Key;
-                parentRowsById.TryGetValue(parentId, out var parentRow);
-
                 var children = group
                     .OrderBy(c => c.DisplayOrder)
                     .ThenBy(c => c.Id)
                     .Select(MapMenuDetails)
                     .ToList();
 
-                var parentName = group
+                var groupParentName = group
                     .Select(c => c.ParentName)
                     .FirstOrDefault(name => !string.IsNullOrWhiteSpace(name))
-                    ?.Trim()
-                    ?? parentRow?.MenuName;
+                    ?.Trim();
+
+                MenuMst? parentRow = null;
+                if (topLevelById.TryGetValue(parentId, out var candidateParent)
+                    && IsMatchingParentContainer(candidateParent, groupParentName))
+                {
+                    parentRow = candidateParent;
+                    matchedParentRowIds.Add(candidateParent.Id);
+                }
 
                 result.Add(new MenuDto
                 {
@@ -138,16 +136,34 @@ namespace ProductMangement.Api.Repository
                     Icon = parentRow?.Icon,
                     Route = parentRow?.Route,
                     ParentId = parentId,
-                    ParentName = parentName,
+                    ParentName = groupParentName ?? parentRow?.MenuName,
                     DisplayOrder = parentRow?.DisplayOrder ?? children.Min(c => c.DisplayOrder),
                     Children = children
                 });
+            }
+
+            foreach (var menu in topLevelMenus.Where(m => !matchedParentRowIds.Contains(m.Id)))
+            {
+                result.Add(MapMenuDetails(menu));
             }
 
             return result
                 .OrderBy(m => m.DisplayOrder)
                 .ThenBy(m => m.Id ?? m.ParentId ?? int.MaxValue)
                 .ToList();
+        }
+
+        private static bool IsMatchingParentContainer(MenuMst candidate, string? groupParentName)
+        {
+            // A standalone navigable page can share an id with another group's parent_id;
+            // only treat a top-level row as a group header when it has no route and matches the group name.
+            if (!string.IsNullOrWhiteSpace(candidate.Route))
+            {
+                return false;
+            }
+
+            return string.IsNullOrEmpty(groupParentName)
+                || string.Equals(candidate.MenuName.Trim(), groupParentName, StringComparison.OrdinalIgnoreCase);
         }
 
         private static MenuDto MapMenuDetails(MenuMst menu)

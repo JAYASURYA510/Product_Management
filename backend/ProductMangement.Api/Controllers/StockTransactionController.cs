@@ -18,6 +18,13 @@ namespace ProductMangement.Api.Controllers
             this.stockTransactionRepository = stockTransactionRepository;
         }
 
+        [HttpGet("GetAvailableStock")]
+        public async Task<IActionResult> GetAvailableStock(Guid tenantId)
+        {
+            var result = await stockTransactionRepository.GetAvailableStockAsync(tenantId);
+            return Ok(result);
+        }
+
         [HttpPost("Import")]
         public async Task<IActionResult> Import(Guid tenantId, [FromBody] StockTransactionRequest request)
         {

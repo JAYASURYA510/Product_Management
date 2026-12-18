@@ -50,7 +50,9 @@
 
       <div class="pm-form-grid-3">
         <div class="pm-modal-field">
-          <label for="inv-product">Product</label>
+          <label for="inv-product">
+            Product <span class="pm-required" aria-hidden="true">*</span>
+          </label>
           <ng-select class="pm-select" labelForId="inv-product" [items]="products()" bindLabel="displayLabel"
             bindValue="id" [clearable]="true" placeholder="Select product" formControlName="productId"
             [attr.aria-invalid]="hasError('productId')"></ng-select>
@@ -62,6 +64,7 @@
         <div class="pm-modal-field">
           <label for="inv-distributor">
             {{ transactionType() === 'IMPORT' ? 'Supplier / Distributor' : 'Customer / Distributor' }}
+            <span class="pm-required" aria-hidden="true">*</span>
           </label>
           <ng-select class="pm-select" labelForId="inv-distributor" [items]="availableDistributors()"
             bindLabel="displayLabel" bindValue="distributorId" [clearable]="true" [placeholder]="
@@ -75,7 +78,9 @@
         </div>
 
         <div class="pm-modal-field">
-          <label for="inv-date">Transaction Date</label>
+          <label for="inv-date">
+            Transaction Date <span class="pm-required" aria-hidden="true">*</span>
+          </label>
           <input id="inv-date" type="date" formControlName="transactionDate"
             [attr.aria-invalid]="hasError('transactionDate')" />
           @if (hasError('transactionDate', 'required')) {
@@ -84,7 +89,9 @@
         </div>
 
         <div class="pm-modal-field">
-          <label for="inv-qty">Quantity</label>
+          <label for="inv-qty">
+            Quantity <span class="pm-required" aria-hidden="true">*</span>
+          </label>
           <input id="inv-qty" type="number" min="0.01" step="any" placeholder="0" formControlName="qty"
             [attr.aria-invalid]="hasError('qty')" />
           @if (hasError('qty', 'required')) {
@@ -95,20 +102,44 @@
         </div>
 
         <div class="pm-modal-field">
-          <label for="inv-unit">Unit</label>
-          <input id="inv-unit" type="text" placeholder="e.g. PCS, KG, BOX" formControlName="unit"
+          <label for="inv-unit">
+            Unit <span class="pm-required" aria-hidden="true">*</span>
+          </label>
+          <input id="inv-unit" type="number" min="0.01" step="any" placeholder="0" formControlName="unit"
             [attr.aria-invalid]="hasError('unit')" />
-          @if (hasError('unit', 'maxlength')) {
-          <p class="pm-modal-error" role="alert">Maximum 20 characters allowed.</p>
+          @if (hasError('unit', 'required')) {
+          <p class="pm-modal-error" role="alert">Unit is required.</p>
+          } @else if (hasError('unit', 'min')) {
+          <p class="pm-modal-error" role="alert">Unit must be greater than 0.</p>
           }
         </div>
 
         <div class="pm-modal-field">
-          <label for="inv-price">Unit Price</label>
+          <label for="inv-unit-type">
+            Unit Type <span class="pm-required" aria-hidden="true">*</span>
+          </label>
+          <ng-select class="pm-select" labelForId="inv-unit-type" [items]="unitTypeOptions" bindLabel="name"
+            bindValue="name" [clearable]="true" placeholder="Select unit type" formControlName="unitType"
+            [attr.aria-invalid]="hasError('unitType')"></ng-select>
+          @if (hasError('unitType', 'required')) {
+          <p class="pm-modal-error" role="alert">Unit type is required.</p>
+          }
+        </div>
+
+        <div class="pm-modal-field">
+          <label for="inv-total-qty">Total Quantity</label>
+          <input id="inv-total-qty" type="text" disabled [value]="computedTotalQty()"
+            aria-label="Calculated total quantity" />
+        </div>
+
+        <div class="pm-modal-field">
+          <label for="inv-price">
+            Unit Price <span class="pm-required" aria-hidden="true">*</span>
+          </label>
           <input id="inv-price" type="number" min="0" step="0.01" placeholder="0.00" formControlName="price"
             [attr.aria-invalid]="hasError('price')" />
           @if (hasError('price', 'required')) {
-          <p class="pm-modal-error" role="alert">Price is required.</p>
+          <p class="pm-modal-error" role="alert">Unit price is required.</p>
           } @else if (hasError('price', 'min')) {
           <p class="pm-modal-error" role="alert">Price cannot be negative.</p>
           }
@@ -116,11 +147,11 @@
 
         <div class="pm-modal-field">
           <label for="inv-total">Total Amount</label>
-          <input id="inv-total" type="text" readonly [value]="computedTotal() | currency: 'INR' : 'symbol' : '1.2-2'"
+          <input id="inv-total" type="text" disabled [value]="computedTotal() | currency: 'INR' : 'symbol' : '1.2-2'"
             aria-label="Calculated total amount" />
         </div>
 
-        <div class="pm-modal-field pm-modal-field--span-2">
+        <div class="pm-modal-field pm-modal-field--full">
           <label for="inv-remarks">Remarks</label>
           <input id="inv-remarks" type="text" placeholder="Optional reference, invoice no., or notes"
             formControlName="remarks" [attr.aria-invalid]="hasError('remarks')" />
