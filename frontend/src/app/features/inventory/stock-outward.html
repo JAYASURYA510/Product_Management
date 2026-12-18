@@ -1,0 +1,197 @@
+<main class="pm-list-page">
+  <section class="pm-list-card inventory-card" aria-labelledby="stock-outward-heading">
+    <header class="pm-list-header">
+      <div>
+        <h1 id="stock-outward-heading" class="pm-list-title">Stock Outward</h1>
+        <p class="pm-list-subtitle">Record outgoing stock dispatches to customers or distributors</p>
+      </div>
+
+      <button
+        type="button"
+        class="pm-pill-btn pm-pill-btn--secondary"
+        [disabled]="isLoadingLookups() || isSubmitting()"
+        (click)="loadLookups()"
+      >
+        {{ isLoadingLookups() ? 'Refreshing...' : 'Refresh Lists' }}
+      </button>
+    </header>
+
+    @if (actionNotice(); as notice) {
+      <div class="pm-action-notice" role="status" aria-live="polite">
+        <span>{{ notice }}</span>
+        <button
+          type="button"
+          class="pm-notice-close-btn"
+          aria-label="Dismiss notice"
+          (click)="dismissNotice()"
+        >
+          &times;
+        </button>
+      </div>
+    }
+
+    @if (loadError(); as err) {
+      <div class="pm-state-box pm-state-box--error" role="alert">
+        <p>{{ err }}</p>
+        @if (tenantId()) {
+          <button type="button" class="pm-pill-btn" (click)="loadLookups()">Try again</button>
+        }
+      </div>
+    } @else if (isLoadingLookups()) {
+      <div class="pm-state-box" role="status" aria-live="polite">
+        <p>Loading products and distributors...</p>
+      </div>
+    } @else {
+      <form
+        class="pm-modal-form inventory-form"
+        [formGroup]="inventoryForm"
+        (ngSubmit)="onSubmit()"
+        novalidate
+      >
+        @if (formError(); as err) {
+          <p class="pm-modal-banner" role="alert">{{ err }}</p>
+        }
+
+        <div class="pm-form-grid-3">
+          <div class="pm-modal-field">
+            <label for="outward-product">Product</label>
+            <ng-select
+              class="pm-select"
+              labelForId="outward-product"
+              [items]="products()"
+              bindLabel="displayLabel"
+              bindValue="id"
+              [clearable]="true"
+              placeholder="Select product"
+              formControlName="productId"
+              [attr.aria-invalid]="hasError('productId')"
+            ></ng-select>
+            @if (hasError('productId', 'required')) {
+              <p class="pm-modal-error" role="alert">Product is required.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="outward-distributor">Customer / Distributor</label>
+            <ng-select
+              class="pm-select"
+              labelForId="outward-distributor"
+              [items]="availableDistributors()"
+              bindLabel="displayLabel"
+              bindValue="distributorId"
+              [clearable]="true"
+              placeholder="Select customer or distributor"
+              formControlName="distributorId"
+              [attr.aria-invalid]="hasError('distributorId')"
+            ></ng-select>
+            @if (hasError('distributorId', 'required')) {
+              <p class="pm-modal-error" role="alert">Distributor is required.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="outward-date">Transaction Date</label>
+            <input
+              id="outward-date"
+              type="date"
+              formControlName="transactionDate"
+              [attr.aria-invalid]="hasError('transactionDate')"
+            />
+            @if (hasError('transactionDate', 'required')) {
+              <p class="pm-modal-error" role="alert">Transaction date is required.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="outward-qty">Quantity</label>
+            <input
+              id="outward-qty"
+              type="number"
+              min="0.01"
+              step="any"
+              placeholder="0"
+              formControlName="qty"
+              [attr.aria-invalid]="hasError('qty')"
+            />
+            @if (hasError('qty', 'required')) {
+              <p class="pm-modal-error" role="alert">Quantity is required.</p>
+            } @else if (hasError('qty', 'min')) {
+              <p class="pm-modal-error" role="alert">Quantity must be greater than 0.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="outward-unit">Unit</label>
+            <input
+              id="outward-unit"
+              type="text"
+              placeholder="e.g. PCS, KG, BOX"
+              formControlName="unit"
+              [attr.aria-invalid]="hasError('unit')"
+            />
+            @if (hasError('unit', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 20 characters allowed.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="outward-price">Unit Price</label>
+            <input
+              id="outward-price"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="0.00"
+              formControlName="price"
+              [attr.aria-invalid]="hasError('price')"
+            />
+            @if (hasError('price', 'required')) {
+              <p class="pm-modal-error" role="alert">Price is required.</p>
+            } @else if (hasError('price', 'min')) {
+              <p class="pm-modal-error" role="alert">Price cannot be negative.</p>
+            }
+          </div>
+
+          <div class="pm-modal-field">
+            <label for="outward-total">Total Amount</label>
+            <input
+              id="outward-total"
+              type="text"
+              readonly
+              [value]="computedTotal() | currency: 'INR' : 'symbol' : '1.2-2'"
+              aria-label="Calculated total amount"
+            />
+          </div>
+
+          <div class="pm-modal-field pm-modal-field--span-2">
+            <label for="outward-remarks">Remarks</label>
+            <input
+              id="outward-remarks"
+              type="text"
+              placeholder="Optional reference, invoice no., or notes"
+              formControlName="remarks"
+              [attr.aria-invalid]="hasError('remarks')"
+            />
+            @if (hasError('remarks', 'maxlength')) {
+              <p class="pm-modal-error" role="alert">Maximum 250 characters allowed.</p>
+            }
+          </div>
+        </div>
+
+        <div class="inventory-footer">
+          <button
+            type="button"
+            class="pm-btn pm-btn--secondary"
+            [disabled]="isSubmitting()"
+            (click)="resetForm()"
+          >
+            Reset
+          </button>
+          <button type="submit" class="pm-btn pm-btn--primary" [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Processing...' : 'Save Stock Outward' }}
+          </button>
+        </div>
+      </form>
+    }
+  </section>
+</main>
