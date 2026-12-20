@@ -1,5 +1,7 @@
 using ProductMangement.Api.IRepository;
+using ProductMangement.Api.IRepository.Reports;
 using ProductMangement.Api.Repository;
+using ProductMangement.Api.Repository.Reports;
 using ProductMangement.Api.Services;
 
 namespace ProductMangement.Api.Data
@@ -15,6 +17,7 @@ namespace ProductMangement.Api.Data
             services.AddScoped<ICompanyDetailsRepository, CompanyDetailsRepository>();
             services.AddScoped<IStockTransactionRepository, StockTransactionRepository>();
             services.AddScoped<IDistributorRepository, DistributorRepository>();
+            services.AddScoped<IStockReportRepository, StockReportRepository>();
             return services;
         }
     }

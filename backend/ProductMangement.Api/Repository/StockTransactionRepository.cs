@@ -168,7 +168,8 @@ namespace ProductMangement.Api.Repository
                     request.TransactionDate ?? DateTime.UtcNow,
                 CreatedBy = userId,
                 CreatedDate = DateTime.UtcNow,
-                TenantId = tenantId
+                TenantId = tenantId,
+                UnitType = request.UnitType
             };
 
             context.StockTransaction.Add(history);

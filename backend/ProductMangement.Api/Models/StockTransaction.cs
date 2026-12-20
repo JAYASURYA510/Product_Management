@@ -71,5 +71,8 @@ namespace ProductMangement.Api.Models
         [Column("updated_date")]
         public DateTime UpdatedDate { get; set; }
 
+        [Column("unit_type")]
+        public string UnitType { get; set; } = string.Empty;
+
     }
 }
