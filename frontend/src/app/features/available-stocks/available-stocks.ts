@@ -37,7 +37,7 @@ interface RawAvailableStockItem {
 
 @Component({
   selector: 'app-available-stocks',
-  imports: [CurrencyPipe, DecimalPipe, MatTableModule],
+  imports: [DecimalPipe, MatTableModule],
   templateUrl: './available-stocks.html',
   styleUrl: './available-stocks.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,8 +54,8 @@ export class AvailableStocks implements OnInit, OnDestroy {
     'productName',
     'availableQty',
     'totalQty',
-    'price',
-    'total',
+    // 'price',
+    // 'total',
   ];
 
   protected readonly tenantId = signal<string | null>(null);

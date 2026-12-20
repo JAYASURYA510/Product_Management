@@ -453,8 +453,8 @@ namespace ProductMangement.Api.Repository
                 ProductId = request.ProductId,
                 Qty = request.Qty,
                 Unit = NormalizeOptional(request.Unit),
-                Price = request.Price,
-                Total = CalculateTotal(request.Qty, request.Price, request.Total),
+                //Price = request.Price,
+                //Total = CalculateTotal(request.Qty, request.Price, request.Total),
                 Remarks = NormalizeOptional(request.Remarks),
                 IsActive = request.IsActive,
                 TenantId = tenantId,
@@ -481,8 +481,8 @@ namespace ProductMangement.Api.Repository
             stock.ProductId = request.ProductId;
             stock.Qty = request.Qty;
             stock.Unit = NormalizeOptional(request.Unit);
-            stock.Price = request.Price;
-            stock.Total = CalculateTotal(request.Qty, request.Price, request.Total);
+            //stock.Price = request.Price;
+            //stock.Total = CalculateTotal(request.Qty, request.Price, request.Total);
             stock.Remarks = NormalizeOptional(request.Remarks);
             stock.IsActive = request.IsActive;
             stock.UpdatedBy = request.UpdatedBy;

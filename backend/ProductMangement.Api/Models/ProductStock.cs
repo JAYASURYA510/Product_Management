@@ -27,13 +27,13 @@ public sealed class ProductStock
     [Column("unit")]
     public string? Unit { get; set; }
 
-    [Precision(18, 2)]
-    [Column("price")]
-    public decimal Price { get; set; } = 0m;
+    // [Precision(18, 2)]
+    // [Column("price")]
+    // public decimal Price { get; set; } = 0m;
 
-    [Precision(18, 2)]
-    [Column("total")]
-    public decimal Total { get; set; } = 0m;
+    // [Precision(18, 2)]
+    // [Column("total")]
+    // public decimal Total { get; set; } = 0m;
 
     [MaxLength(250)]
     [Column("remarks")]

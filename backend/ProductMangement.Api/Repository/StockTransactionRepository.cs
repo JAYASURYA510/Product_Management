@@ -33,8 +33,8 @@ namespace ProductMangement.Api.Repository
                 ProductName = s.Product?.ProductName ?? string.Empty,
                 AvailableQty = s.Qty,
                 TotalQty = s.TotalQty,
-                Price = s.Price,
-                Total = s.Total,
+                // Price = s.Price,
+                // Total = s.Total,
                 Unit = s.Unit
             }).ToList();
         }
@@ -86,9 +86,11 @@ namespace ProductMangement.Api.Repository
                 
                 decimal totalQty = Math.Round(request.Qty * decimal.Parse(request.Unit),2,MidpointRounding.AwayFromZero);
 
+                decimal totalAfterImport = totalQty + stock.TotalQty;
+
                 if (transactionType == "IMPORT")
                 {
-                   stockAfter = stockBefore + request.Qty;
+                   stockAfter = stockBefore + totalQty;
 
                     if (stock == null)
                     {
@@ -98,13 +100,13 @@ namespace ProductMangement.Api.Repository
                           ProductId = request.ProductId,
                           Qty = stockAfter,
                           Unit = request.Unit,
-                          Price = request.Price,
-                          Total = stockAfter * request.Price,
+                        //   Price = request.Price,
+                        //   Total = stockAfter * request.Price,
                           IsActive = true,
                           TenantId = tenantId,
                           CreatedBy = userId,
                           CreatedDate = DateTime.UtcNow,
-                          TotalQty = totalQty,
+                          TotalQty = totalAfterImport,
                           UnitType = request.UnitType
                         };
 
@@ -119,8 +121,9 @@ namespace ProductMangement.Api.Repository
                         stock.Unit = request.Unit;
 
                     // Pricing assumption: use the latest import price.
-                    stock.Price = request.Price;
-                    stock.Total = stockAfter * stock.Price;
+                    // stock.Price = request.Price;
+                    // stock.Total = stockAfter * stock.Price;
+                    stock.TotalQty = totalAfterImport;
 
                     stock.UpdatedBy = userId;
                     stock.UpdatedDate = DateTime.UtcNow;
@@ -144,7 +147,7 @@ namespace ProductMangement.Api.Repository
 
                 // Keep the row active even when quantity reaches zero.
                 stock.Qty = stockAfter;
-                stock.Total = stockAfter * stock.Price;
+                // stock.Total = stockAfter * stock.Price;
 
                 stock.UpdatedBy = userId;
                 stock.UpdatedDate = DateTime.UtcNow;

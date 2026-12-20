@@ -59,7 +59,7 @@ namespace ProductMangement.Api.Repository.Reports
                 .Select(g => new
                 {
                     BalanceStock = g.Sum(ps => ps.Qty),
-                    TotalStockValue = g.Sum(ps => ps.Total)
+                    //TotalStockValue = g.Sum(ps => ps.Total)
                 })
                 .FirstOrDefaultAsync(cancellationToken);
 
@@ -74,7 +74,7 @@ namespace ProductMangement.Api.Repository.Reports
                 TotalInwardValue = transactionStats.TotalInwardValue,
                 TotalOutwardValue = transactionStats.TotalOutwardValue,
                 BalanceStock = stockTotals?.BalanceStock ?? 0m,
-                TotalStockValue = stockTotals?.TotalStockValue ?? 0m
+                //TotalStockValue = stockTotals?.TotalStockValue ?? 0m
             };
 
             var productStockQuery = context.ProductStock
@@ -86,7 +86,7 @@ namespace ProductMangement.Api.Repository.Reports
                     g.Key.ProductId,
                     g.Key.TenantId,
                     BalanceQty = g.Sum(ps => ps.Qty),
-                    CurrentStockValue = g.Sum(ps => ps.Total)
+                    //CurrentStockValue = g.Sum(ps => ps.Total)
                 });
 
             var company = await context.CompanyMst
@@ -156,7 +156,7 @@ namespace ProductMangement.Api.Repository.Reports
                     x.Transaction.Price,
                     x.Transaction.Total,
                     BalanceStock = ((decimal?)ps.BalanceQty) ?? 0m,
-                    StockValue = ((decimal?)ps.CurrentStockValue) ?? 0m,
+                    //StockValue = ((decimal?)ps.CurrentStockValue) ?? 0m,
                     x.Transaction.Remarks
                 })
                 .ToListAsync(cancellationToken);
@@ -204,7 +204,7 @@ namespace ProductMangement.Api.Repository.Reports
                     Price = r.Price,
                     Total = r.Total,
                     BalanceStock = r.BalanceStock,
-                    StockValue = r.StockValue,
+                    //StockValue = r.StockValue,
                     Remarks = r.Remarks
                 };
             }).ToList();
