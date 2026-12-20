@@ -9,7 +9,7 @@ describe('StockInward', () => {
   const tenantId = '11111111-2222-3333-4444-555555555555';
   const supplierId = 'aaaaaaaa-1111-2222-3333-444444444441';
   const customerId = 'aaaaaaaa-1111-2222-3333-444444444442';
-
+  
   beforeEach(async () => {
     localStorage.clear();
     localStorage.setItem('pm_access_token', 'header.payload.signature');
@@ -84,7 +84,8 @@ describe('StockInward', () => {
       distributorId: supplierId,
       transactionDate: '2026-12-16',
       qty: 5,
-      unit: 'PCS',
+      unit: 1,
+      unitType: 'PCS',
       price: 120.5,
       remarks: 'PO-1001',
     });
@@ -106,7 +107,8 @@ describe('StockInward', () => {
         distributorId: supplierId,
         qty: 5,
         price: 120.5,
-        unit: 'PCS',
+        unit: '1',
+        unitType: 'PCS',
         remarks: 'PO-1001',
         createdBy: 7,
       }),

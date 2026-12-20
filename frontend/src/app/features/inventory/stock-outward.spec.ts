@@ -16,7 +16,7 @@ describe('StockOutward', () => {
     localStorage.setItem('pm_token_expires_at', new Date(Date.now() + 3600_000).toISOString());
     localStorage.setItem(
       'pm_current_user',
-      JSON.stringify({ id: 7, username: 'admin', email: null, role: 'Admin', tenantId }),
+         JSON.stringify({ id: 7, username: 'admin', email: null, role: 'Admin', tenantId }),
     );
 
     await TestBed.configureTestingModule({
@@ -83,7 +83,8 @@ describe('StockOutward', () => {
       distributorId: customerId,
       transactionDate: '2026-12-16',
       qty: 2,
-      unit: 'PCS',
+      unit: 1,
+      unitType: 'PCS',
       price: 150,
       remarks: 'SO-2002',
     });

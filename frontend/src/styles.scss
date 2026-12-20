@@ -446,6 +446,88 @@ ng-select.pm-select {
   }
 }
 
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background-color: #eef1ec;
+  color: #2f372e;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+
+  &:hover:not(:disabled) {
+    background-color: #dfe4dc;
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #668065;
+    outline-offset: 2px;
+  }
+
+  &.btn-primary,
+  &.btn-success {
+    background-color: #668065;
+    border-color: #668065;
+    color: #ffffff;
+
+    &:hover:not(:disabled) {
+      background-color: #587057;
+      border-color: #587057;
+    }
+  }
+
+  &.btn-secondary {
+    background-color: #eef1ec;
+    border-color: #e4e7e0;
+    color: #2f372e;
+
+    &:hover:not(:disabled) {
+      background-color: #dfe4dc;
+    }
+  }
+
+  &.btn-outline-primary,
+  &.btn-outline-success {
+    background-color: #ffffff;
+    border-color: #668065;
+    color: #4b654a;
+
+    &:hover:not(:disabled) {
+      background-color: #eef3ed;
+      color: #344433;
+    }
+  }
+
+  &.btn-outline-secondary {
+    background-color: #ffffff;
+    border-color: #d5dcd2;
+    color: #2f372e;
+
+    &:hover:not(:disabled) {
+      background-color: #f3f4f3;
+      border-color: #c5cec1;
+    }
+  }
+}
+
 /* Shared list page & Material table design */
 .pm-list-page,
 .users-page {
@@ -594,21 +676,32 @@ ng-select.pm-select {
 .pm-table,
 .users-table {
   width: 100%;
+  font-family: inherit;
   --mat-table-background-color: #fff;
-  --mat-table-header-headline-color: #586156;
+  --mat-table-header-headline-color: #2f372e;
+  --mat-table-header-headline-font:
+    'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --mat-table-header-headline-weight: 600;
   --mat-table-row-item-label-text-color: #2f372e;
+  --mat-table-row-item-label-text-font:
+    'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --mat-table-row-item-label-text-size: 0.875rem;
   --mat-table-row-item-outline-color: #eef0eb;
   --mat-table-header-container-height: 44px;
-  --mat-table-row-item-container-height: 54px;
+  --mat-table-row-item-container-height: 52px;
 
   .mat-mdc-header-row {
     background: #f6f7f4;
   }
 
   .mat-mdc-header-cell {
-    font: 600 0.75rem/1.2 inherit;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    color: #465045;
     border-bottom-color: #e4e7e0;
   }
 
@@ -617,7 +710,11 @@ ng-select.pm-select {
   }
 
   .mat-mdc-cell {
-    font-size: 0.9375rem;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    color: #2f372e;
   }
 }
 
@@ -1014,5 +1111,30 @@ ng-select.pm-select {
 @media (max-width: 640px) {
   .custom-paginator {
     justify-content: center;
+  }
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  app-sidebar,
+  app-navbar,
+  app-footer,
+  .mobile-sidebar-backdrop,
+  .pm-print-hide {
+    display: none !important;
+  }
+
+  .app-shell,
+  .app-workspace,
+  .app-main,
+  .pm-list-page {
+    display: block !important;
+    min-height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
   }
 }

@@ -8,6 +8,7 @@ import { StockOutward } from './features/inventory/stock-outward';
 import { Login } from './features/login/login';
 import { PageAccess } from './features/page-access/page-access';
 import { ProductManagement } from './features/product-management/product-management';
+import { StockReport } from './features/stock-report/stock-report';
 import { AddUser } from './features/users/add-user';
 import { UserList } from './features/users/user-list';
 import { AvailableStocks } from './features/available-stocks/available-stocks';
@@ -154,6 +155,22 @@ export const routes: Routes = [
   {
     path: 'stock-transactions',
     redirectTo: 'stock-inward',
+    pathMatch: 'full',
+  },
+  {
+    path: 'stock-report',
+    component: StockReport,
+    canActivate: [authGuard],
+    title: 'ThiranLabs',
+  },
+  {
+    path: 'stock-reports',
+    redirectTo: 'stock-report',
+    pathMatch: 'full',
+  },
+  {
+    path: 'reports/stock',
+    redirectTo: 'stock-report',
     pathMatch: 'full',
   },
   {

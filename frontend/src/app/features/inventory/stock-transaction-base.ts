@@ -17,7 +17,7 @@ export abstract class StockTransactionBase implements OnInit, OnDestroy {
   protected readonly fb = inject(FormBuilder);
   protected readonly router = inject(Router);
   protected readonly inventoryService = inject(InventoryService);
-  protected readonly destroy$ = new Subject<void>();
+     protected readonly destroy$ = new Subject<void>();
 
   protected abstract readonly transactionType: StockTransactionType;
 
