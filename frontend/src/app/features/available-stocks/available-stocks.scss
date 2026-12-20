@@ -1,0 +1,49 @@
+:host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.available-stocks-card {
+  width: 100%;
+  max-width: 100%;
+}
+
+.available-stocks-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.available-stocks-filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+
+  .pm-search-pill {
+    flex: 0 1 320px;
+    max-width: 320px;
+    height: 40px;
+  }
+
+  .pm-pill-btn--secondary {
+    height: 40px;
+  }
+}
+
+.available-stocks-num-col {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 580px) {
+  .available-stocks-filters-bar {
+    .pm-search-pill {
+      flex: 1 1 100%;
+      max-width: 100%;
+    }
+  }
+}

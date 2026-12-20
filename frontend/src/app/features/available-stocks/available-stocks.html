@@ -1,0 +1,231 @@
+<main class="pm-list-page">
+  <section class="pm-list-card available-stocks-card" aria-labelledby="available-stocks-heading">
+    <header class="pm-list-header">
+      <div>
+        <h1 id="available-stocks-heading" class="pm-list-title">Available Stocks</h1>
+        <p class="pm-list-subtitle">View current inventory quantities, unit pricing, and stock valuation</p>
+      </div>
+
+      <div class="available-stocks-summary">
+        <span class="pm-badge">
+          {{ filteredStocks().length }} {{ filteredStocks().length === 1 ? 'Product' : 'Products' }}
+        </span>
+        <span class="pm-badge pm-badge--active">
+          Total Value: {{ totalStockValue() | currency: 'INR' : 'symbol' : '1.2-2' }}
+        </span>
+      </div>
+    </header>
+
+    <div class="pm-filters-bar available-stocks-filters-bar">
+      <div class="pm-search-pill">
+        <span class="pm-search-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </span>
+        <label class="sr-only" for="available-stocks-search-input">Search available stocks</label>
+        <input
+          id="available-stocks-search-input"
+          type="search"
+          placeholder="Search by product name..."
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+        />
+      </div>
+
+      <button
+        type="button"
+        class="pm-pill-btn pm-pill-btn--secondary"
+        (click)="loadAvailableStocks()"
+        [disabled]="isLoading()"
+      >
+        {{ isLoading() ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
+
+    @if (loadError(); as err) {
+      <div class="pm-state-box pm-state-box--error" role="alert">
+        <p>{{ err }}</p>
+        @if (tenantId()) {
+          <button type="button" class="pm-pill-btn" (click)="loadAvailableStocks()">Try again</button>
+        }
+      </div>
+    } @else if (isLoading()) {
+      <div class="pm-state-box" role="status" aria-live="polite">
+        <p>Loading available stocks...</p>
+      </div>
+    } @else if (filteredStocks().length === 0) {
+      <div class="pm-state-box" role="status">
+        <p>No available stock records match your current search.</p>
+      </div>
+    } @else {
+      <div class="pm-table-wrap">
+        <table
+          mat-table
+          [dataSource]="paginatedStocks()"
+          class="pm-table"
+          aria-label="Available Stocks table"
+        >
+          <ng-container matColumnDef="productName">
+            <th mat-header-cell *matHeaderCellDef>Product Name</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="pm-cell-title">{{ row.productName }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="availableQty">
+            <th mat-header-cell *matHeaderCellDef class="available-stocks-num-col">Available Qty</th>
+            <td mat-cell *matCellDef="let row" class="available-stocks-num-col">
+              {{ row.availableQty | number: '1.0-3' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="totalQty">
+            <th mat-header-cell *matHeaderCellDef class="available-stocks-num-col">Total Qty</th>
+            <td mat-cell *matCellDef="let row" class="available-stocks-num-col pm-muted">
+              {{ row.totalQty | number: '1.0-3' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="price">
+            <th mat-header-cell *matHeaderCellDef class="available-stocks-num-col">Price</th>
+            <td mat-cell *matCellDef="let row" class="available-stocks-num-col">
+              {{ row.price | currency: 'INR' : 'symbol' : '1.2-2' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="total">
+            <th mat-header-cell *matHeaderCellDef class="available-stocks-num-col">Total</th>
+            <td mat-cell *matCellDef="let row" class="available-stocks-num-col">
+              <span class="pm-cell-title">{{ row.total | currency: 'INR' : 'symbol' : '1.2-2' }}</span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+
+      @if (totalItems() > 0) {
+        <div class="custom-paginator" role="navigation" aria-label="Available stocks pagination">
+          <div class="page-size">
+            <label class="page-size-label" for="available-stocks-page-size">Items per page</label>
+            <select
+              id="available-stocks-page-size"
+              class="page-size-select"
+              [value]="pageSize()"
+              (change)="onPageSizeChange($event)"
+              aria-label="Items per page"
+            >
+              @for (size of pageSizeOptions; track size) {
+                <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="page-info" aria-live="polite">
+            {{ rangeLabel() }}
+          </div>
+
+          <div class="page-nav">
+            <button
+              type="button"
+              class="page-nav-btn"
+              aria-label="First page"
+              title="First page"
+              [disabled]="safePageIndex() <= 0"
+              (click)="goToFirstPage()"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="11 17 6 12 11 7" />
+                <polyline points="18 17 13 12 18 7" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="page-nav-btn"
+              aria-label="Previous page"
+              title="Previous page"
+              [disabled]="safePageIndex() <= 0"
+              (click)="goToPreviousPage()"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+
+            <span class="page-number">Page {{ safePageIndex() + 1 }} of {{ totalPages() }}</span>
+
+            <button
+              type="button"
+              class="page-nav-btn"
+              aria-label="Next page"
+              title="Next page"
+              [disabled]="safePageIndex() >= totalPages() - 1"
+              (click)="goToNextPage()"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="page-nav-btn"
+              aria-label="Last page"
+              title="Last page"
+              [disabled]="safePageIndex() >= totalPages() - 1"
+              (click)="goToLastPage()"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="13 17 18 12 13 7" />
+                <polyline points="6 17 11 12 6 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </section>
+</main>

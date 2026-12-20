@@ -10,6 +10,7 @@ import { PageAccess } from './features/page-access/page-access';
 import { ProductManagement } from './features/product-management/product-management';
 import { AddUser } from './features/users/add-user';
 import { UserList } from './features/users/user-list';
+import { AvailableStocks } from './features/available-stocks/available-stocks';
 
 export const routes: Routes = [
   {
@@ -159,6 +160,12 @@ export const routes: Routes = [
     path: 'distributor',
     redirectTo: 'distributor-master',
     pathMatch: 'full',
+  },
+   {
+    path: 'available-stocks',
+    component: AvailableStocks,
+    canActivate: [authGuard],
+    title: 'ThiranLabs',
   },
   {
     path: '**',
