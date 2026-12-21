@@ -17,6 +17,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<CompanyMst> CompanyMst { get; set; }
     public DbSet<StockTransaction> StockTransaction { get; set; }
     public DbSet<Distributor> Distributor { get; set; }
+    public DbSet<StickerGeneration> StickerGenerations { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

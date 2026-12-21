@@ -18,6 +18,7 @@ namespace ProductMangement.Api.Data
             services.AddScoped<IStockTransactionRepository, StockTransactionRepository>();
             services.AddScoped<IDistributorRepository, DistributorRepository>();
             services.AddScoped<IStockReportRepository, StockReportRepository>();
+            services.AddScoped<IStickerGenerationRepository, StickerGenerationRepository>();
             return services;
         }
     }
