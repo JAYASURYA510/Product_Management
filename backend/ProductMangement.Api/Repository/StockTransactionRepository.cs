@@ -86,7 +86,7 @@ namespace ProductMangement.Api.Repository
                 
                 decimal totalQty = Math.Round(request.Qty * decimal.Parse(request.Unit),2,MidpointRounding.AwayFromZero);
 
-                decimal totalAfterImport = totalQty + stock.TotalQty;
+                decimal totalAfterImport;
 
                 if (transactionType == "IMPORT")
                 {
@@ -106,29 +106,30 @@ namespace ProductMangement.Api.Repository
                           TenantId = tenantId,
                           CreatedBy = userId,
                           CreatedDate = DateTime.UtcNow,
-                          TotalQty = totalAfterImport,
+                          TotalQty = totalQty,
                           UnitType = request.UnitType
                         };
 
                     context.ProductStock.Add(stock);
-                }
-                else
-                {
-                    // Existing row: update it, including zero/NULL stock.
-                    stock.Qty = stockAfter;
+                    }
+                    else
+                    {
+                        // Existing row: update it, including zero/NULL stock.
+                        totalAfterImport = totalQty + stock.TotalQty;
+                        stock.Qty = stockAfter;
 
-                    if (!string.IsNullOrWhiteSpace(request.Unit))
+                        if (!string.IsNullOrWhiteSpace(request.Unit))
                         stock.Unit = request.Unit;
 
-                    // Pricing assumption: use the latest import price.
-                    // stock.Price = request.Price;
-                    // stock.Total = stockAfter * stock.Price;
-                    stock.TotalQty = totalAfterImport;
+                        // Pricing assumption: use the latest import price.
+                        // stock.Price = request.Price;
+                       // stock.Total = stockAfter * stock.Price;
+                        stock.TotalQty = totalAfterImport;
 
-                    stock.UpdatedBy = userId;
-                    stock.UpdatedDate = DateTime.UtcNow;
+                        stock.UpdatedBy = userId;
+                        stock.UpdatedDate = DateTime.UtcNow;
+                    }
                 }
-            }
             else
             {
                 // Export cannot proceed without sufficient stock.
