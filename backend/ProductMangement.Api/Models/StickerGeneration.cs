@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ProductMangement.Api.Models
@@ -43,5 +43,8 @@ namespace ProductMangement.Api.Models
 
         [Column("updated_date")]
         public DateTime? UpdatedDate { get; set; }
+
+        [Column("courier_service_name")]
+        public string? courierServiceName { get; set; }
     }
 }

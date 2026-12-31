@@ -1,4 +1,4 @@
-﻿namespace ProductMangement.Api.Data.DTOs
+namespace ProductMangement.Api.Data.DTOs
 {
     public class StickerGenerationDto
     {
@@ -15,6 +15,8 @@
         public DateTime? GenerationDate { get; set; }
 
         public int CreatedBy { get; set; }
+
+        public string? CourierServiceName { get; set; }
     }
 
     public class StickerGenerationResponse
@@ -36,5 +38,7 @@
         public bool IsActive { get; set; }
 
         public DateTime? CreatedDate { get; set; }
+
+        public string? CourierServiceName { get; set; }
     }
 }

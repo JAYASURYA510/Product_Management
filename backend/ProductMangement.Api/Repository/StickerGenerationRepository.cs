@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using ProductMangement.Api.Data;
 using ProductMangement.Api.IRepository;
@@ -87,6 +87,7 @@ namespace ProductMangement.Api.Repository
             existing.ToDistributorId = entity.ToDistributorId;
             existing.StickerCount = entity.StickerCount;
             existing.GenerationDate = entity.GenerationDate;
+            existing.courierServiceName = entity.courierServiceName;
             existing.UpdatedBy = entity.UpdatedBy;
             existing.UpdatedDate = DateTime.UtcNow;
 

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ProductMangement.Api.Data.DTOs;
 using ProductMangement.Api.IRepository;
@@ -95,7 +95,8 @@ namespace ProductMangement.Api.Controllers
                 GenerationDate = request.GenerationDate
                     ?? DateTime.UtcNow,
                 TenantId = tenantId,
-                CreatedBy = request.CreatedBy
+                CreatedBy = request.CreatedBy,
+                courierServiceName = request.CourierServiceName?.Trim()
             };
 
             var result = await stickerGenerationRepository.CreateAsync(entity, cancellationToken);
@@ -163,6 +164,7 @@ namespace ProductMangement.Api.Controllers
             existing.GenerationDate = request.GenerationDate ?? existing.GenerationDate;
             existing.TenantId = tenantId;
             existing.UpdatedBy = request.CreatedBy;
+            existing.courierServiceName = request.CourierServiceName?.Trim();
 
             var result = await stickerGenerationRepository.UpdateAsync(existing, cancellationToken);
 
