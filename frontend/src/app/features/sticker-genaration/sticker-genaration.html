@@ -1,0 +1,199 @@
+<main class="pm-list-page">
+  <section class="pm-list-card sticker-card pm-print-hide" aria-labelledby="sticker-generation-heading">
+    <header class="pm-list-header">
+      <div>
+        <h1 id="sticker-generation-heading" class="pm-list-title">Sticker Generation</h1>
+        <p class="pm-list-subtitle">
+          Select From and To companies to generate and print address stickers
+        </p>
+      </div>
+
+      @if (!loadError() && !isLoading()) {
+      <div class="sticker-header-actions">
+        <button type="button" class="btn btn-secondary" (click)="resetForm()">
+          Reset
+        </button>
+        <button type="button" class="btn btn-primary sticker-print-btn" [disabled]="!canPrint()"
+          (click)="onPrintStickers()">
+          <svg class="sticker-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" />
+          </svg>
+          <span>Print Stickers</span>
+        </button>
+      </div>
+      }
+    </header>
+
+    @if (loadError(); as err) {
+    <div class="pm-state-box pm-state-box--error" role="alert">
+      <p>{{ err }}</p>
+      @if (tenantId()) {
+      <button type="button" class="btn btn-primary" (click)="loadActiveCompanies()">
+        Try again
+      </button>
+      }
+    </div>
+    } @else if (isLoading()) {
+    <div class="pm-state-box" role="status" aria-live="polite">
+      <p>Loading active companies...</p>
+    </div>
+    } @else {
+    <form class="pm-modal-form sticker-form" [formGroup]="stickerForm" (ngSubmit)="onPrintStickers()" novalidate>
+      @if (formError(); as err) {
+      <p class="pm-modal-banner" role="alert">{{ err }}</p>
+      }
+
+      <div class="pm-form-grid-3">
+        <div class="pm-modal-field">
+          <label for="sticker-from-company">
+            From Supplier / Distributor <span class="pm-required" aria-hidden="true">*</span>
+          </label>
+          <ng-select class="pm-select" labelForId="sticker-from-company" [items]="fromCompanies()"
+            bindLabel="displayLabel" bindValue="distributorId" [clearable]="true"
+            placeholder="Select from supplier or distributor" formControlName="fromDistributorId"
+            [attr.aria-invalid]="hasError('fromDistributorId')"></ng-select>
+          @if (hasError('fromDistributorId', 'required')) {
+          <p class="pm-modal-error" role="alert">From Supplier / Distributor is required.</p>
+          }
+        </div>
+
+        <div class="pm-modal-field">
+          <label for="sticker-to-company">
+            To Supplier / Distributor <span class="pm-required" aria-hidden="true">*</span>
+          </label>
+          <ng-select class="pm-select" labelForId="sticker-to-company" [items]="toCompanies()" bindLabel="displayLabel"
+            bindValue="distributorId" [clearable]="true" placeholder="Select to supplier or distributor"
+            formControlName="toDistributorId" [attr.aria-invalid]="hasError('toDistributorId')"></ng-select>
+          @if (hasError('toDistributorId', 'required')) {
+          <p class="pm-modal-error" role="alert">To Supplier / Distributor is required.</p>
+          }
+        </div>
+
+        <div class="pm-modal-field">
+          <label for="sticker-count">
+            Sticker Count <span class="pm-required" aria-hidden="true">*</span>
+          </label>
+          <input id="sticker-count" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="1"
+            formControlName="stickerCount" (keydown)="onStickerCountKeydown($event)"
+            (input)="onStickerCountInput($event)" [attr.aria-invalid]="hasError('stickerCount')" />
+          @if (hasError('stickerCount', 'required')) {
+          <p class="pm-modal-error" role="alert">Sticker count is required.</p>
+          } @else if (hasError('stickerCount', 'pattern')) {
+          <p class="pm-modal-error" role="alert">Enter numbers only.</p>
+          } @else if (hasError('stickerCount', 'min')) {
+          <p class="pm-modal-error" role="alert">Minimum 1 sticker is required.</p>
+          } @else if (hasError('stickerCount', 'max')) {
+          <p class="pm-modal-error" role="alert">Maximum 100 stickers at once.</p>
+          }
+        </div>
+
+        <div class="pm-modal-field">
+          <label for="sticker-date">
+            Generation Date <span class="pm-required" aria-hidden="true">*</span>
+          </label>
+          <input id="sticker-date" type="date" formControlName="generationDate"
+            [attr.aria-invalid]="hasError('generationDate')" />
+          @if (hasError('generationDate', 'required')) {
+          <p class="pm-modal-error" role="alert">Generation date is required.</p>
+          }
+        </div>
+
+        <div class="pm-modal-field">
+          <label for="sticker-courier">Courier Service Name</label>
+          <input id="sticker-courier" type="text" maxlength="100" placeholder="e.g. DTDC, Blue Dart"
+            formControlName="courierServiceName" [attr.aria-invalid]="hasError('courierServiceName')" />
+          @if (hasError('courierServiceName', 'maxlength')) {
+          <p class="pm-modal-error" role="alert">Maximum 100 characters allowed.</p>
+          }
+        </div>
+      </div>
+    </form>
+
+    @if (fromCompany() || toCompany()) {
+    <section class="sticker-preview-section" aria-label="Selected company address preview">
+      <div class="sticker-preview-header">
+        <h2 class="sticker-preview-title">Sticker Print Preview</h2>
+        @if (stickerIndices().length > 0) {
+        <span class="sticker-count-note">
+          {{ stickerIndices().length }} {{ stickerIndices().length === 1 ? 'sticker' : 'stickers' }} (4 per page)
+        </span>
+        }
+      </div>
+
+      <ng-container *ngTemplateOutlet="printableStickerSheet"></ng-container>
+    </section>
+    } @else {
+    <div class="pm-state-box" role="status">
+      <p>Select From and To Supplier / Distributor above to preview and print stickers.</p>
+    </div>
+    }
+    }
+  </section>
+</main>
+
+<!-- Shared Printable Sticker Sheet -->
+<ng-template #printableStickerSheet>
+  <div class="sticker-pages">
+    @for (page of stickerPages(); track $index) {
+    <div class="sticker-page">
+      <div class="sticker-grid">
+        @for (idx of page; track idx) {
+        <article class="sticker-sheet-item">
+          <div class="sticker-sheet-main">
+            <div class="sticker-party sticker-party--from">
+              <span class="sticker-party-tag">From:</span>
+              @if (fromCompany(); as from) {
+              <strong class="sticker-company-name">{{ from.distributorName }}</strong>
+              @for (line of formatAddressLines(from); track $index) {
+              <p class="sticker-company-line">{{ line }}</p>
+              }
+              <p class="sticker-company-contact">Contact: {{ formatContact(from) }}</p>
+              } @else {
+              <p class="sticker-company-line">Not selected</p>
+              }
+            </div>
+
+            <div class="sticker-party sticker-party--to">
+              <span class="sticker-party-tag">To:</span>
+              @if (toCompany(); as to) {
+              <strong class="sticker-company-name">{{ to.distributorName }}</strong>
+              @for (line of formatAddressLines(to); track $index) {
+              <p class="sticker-company-line">{{ line }}</p>
+              }
+              <p class="sticker-company-contact">Contact: {{ formatContact(to) }}</p>
+              } @else {
+              <p class="sticker-company-line">Not selected</p>
+              }
+            </div>
+          </div>
+
+          <div class="sticker-sheet-footer">
+            <div class="sticker-courier-section">
+              <span class="sticker-courier-tag">Courier:</span>
+              <span class="sticker-courier-value">{{ courierServiceName().trim() || '—' }}</span>
+            </div>
+
+            <div class="sticker-box-section" aria-label="Box number">
+              <span class="sticker-box-label">Box No.</span>
+              <div class="sticker-box-count-box">
+                <span class="sticker-box-count">
+                  <span class="sticker-box-current">{{ idx }}</span> / <span class="sticker-box-total">{{ stickerIndices().length || 1 }}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </article>
+        }
+      </div>
+    </div>
+    }
+  </div>
+</ng-template>
+
+<!-- Dedicated Print Container (Hidden on Screen, Printed in @media print) -->
+<section class="sticker-print-only" aria-hidden="true">
+  <ng-container *ngTemplateOutlet="printableStickerSheet"></ng-container>
+</section>

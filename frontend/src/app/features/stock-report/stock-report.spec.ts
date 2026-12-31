@@ -205,8 +205,11 @@ describe('StockReport', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const previewModal = compiled.querySelector('.stock-preview-modal');
     expect(previewModal).toBeTruthy();
+    expect(previewModal?.textContent).not.toContain('From:');
+    expect(previewModal?.textContent).not.toContain('To:');
     expect(previewModal?.textContent).not.toContain('From Location:');
     expect(previewModal?.textContent).not.toContain('To Location:');
+    expect(previewModal?.querySelector('.report-sheet-date')?.textContent).toContain('Date:');
     expect(previewModal?.textContent).toContain('TOTAL');
     expect(previewModal?.textContent).not.toContain('Generated:');
     expect(previewModal?.textContent).not.toContain('Products:');
@@ -216,8 +219,11 @@ describe('StockReport', () => {
     expect(printSpy).toHaveBeenCalledTimes(1);
     expect(document.title).toMatch(/^Stock-report-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$/);
     const fullPrintSheet = compiled.querySelector('.stock-report-print-only');
+    expect(fullPrintSheet?.textContent).not.toContain('From:');
+    expect(fullPrintSheet?.textContent).not.toContain('To:');
     expect(fullPrintSheet?.textContent).not.toContain('From Location:');
     expect(fullPrintSheet?.textContent).not.toContain('To Location:');
+    expect(fullPrintSheet?.querySelector('.report-sheet-date')?.textContent).toContain('Date:');
 
     const secondRecord = {
       ...sampleResponse.data.records[0],
@@ -242,6 +248,8 @@ describe('StockReport', () => {
 
     const printSheet = compiled.querySelector('.stock-report-print-only');
     expect(printSheet?.querySelectorAll('tbody tr').length).toBe(1);
+    expect(printSheet?.querySelector('.report-sheet-date')?.textContent).toContain('Date:');
+    expect(printSheet?.querySelector('.report-sheet-date')?.textContent).toContain('Dec 18, 2026');
     expect(printSheet?.textContent).toContain('Office Desk');
     expect(printSheet?.textContent).not.toContain('Business Laptop');
     expect(printSheet?.querySelector('tfoot')).toBeFalsy();

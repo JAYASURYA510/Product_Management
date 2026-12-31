@@ -8,6 +8,7 @@ import { StockOutward } from './features/inventory/stock-outward';
 import { Login } from './features/login/login';
 import { PageAccess } from './features/page-access/page-access';
 import { ProductManagement } from './features/product-management/product-management';
+import { StickerGenaration } from './features/sticker-genaration/sticker-genaration';
 import { StockReport } from './features/stock-report/stock-report';
 import { AddUser } from './features/users/add-user';
 import { UserList } from './features/users/user-list';
@@ -178,9 +179,21 @@ export const routes: Routes = [
     redirectTo: 'distributor-master',
     pathMatch: 'full',
   },
-   {
+  {
     path: 'available-stocks',
     component: AvailableStocks,
+    canActivate: [authGuard],
+    title: 'ThiranLabs',
+  },
+  {
+    path: 'sticker-generation',
+    component: StickerGenaration,
+    canActivate: [authGuard],
+    title: 'ThiranLabs',
+  },
+  {
+    path: 'sticker-genaration',
+    component: StickerGenaration,
     canActivate: [authGuard],
     title: 'ThiranLabs',
   },

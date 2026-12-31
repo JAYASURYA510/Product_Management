@@ -304,11 +304,21 @@
 <ng-template #printableReportSheet>
   <article class="report-sheet">
     <header class="report-sheet-header">
-      <div>
-        <h2 class="report-sheet-title">Stock Inventory Report</h2>
-        @if (!printTargetRecord()) {
-        <p class="report-sheet-meta">{{ activeFilterSummary() }}</p>
-        }
+      <div class="report-sheet-top-row">
+        <div>
+          <h2 class="report-sheet-title">Stock Inventory Report</h2>
+          @if (!printTargetRecord() && activeFilterSummary()) {
+          <p class="report-sheet-meta">{{ activeFilterSummary() }}</p>
+          }
+        </div>
+        <div class="report-sheet-date">
+          <span class="report-sheet-location-label">Date:</span>
+          @if (printTargetRecord(); as targetRecord) {
+          <span>{{ (targetRecord.transactionDate | date: 'mediumDate') || (generatedAt() | date: 'mediumDate') }}</span>
+          } @else {
+          <span>{{ generatedAt() | date: 'mediumDate' }}</span>
+          }
+        </div>
       </div>
       @if (printTargetRecord()) {
       <div class="report-sheet-locations">

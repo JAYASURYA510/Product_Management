@@ -1,0 +1,378 @@
+:host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.sticker-card {
+  width: 100%;
+  max-width: 100%;
+}
+
+.sticker-form {
+  gap: 14px;
+
+  .pm-required {
+    color: #b44c43;
+    margin-left: 2px;
+  }
+}
+
+.sticker-header-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sticker-print-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sticker-btn-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.sticker-preview-section {
+  margin-top: 4px;
+  padding-top: 18px;
+  border-top: 1px solid #eef0eb;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sticker-preview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sticker-preview-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #2f372e;
+}
+
+.sticker-count-note {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #586156;
+}
+
+.sticker-print-only {
+  display: none;
+}
+
+.sticker-pages {
+  --sticker-ink: #071b4c;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+
+.sticker-sheet-item {
+  font-family: 'Segoe UI', Calibri, 'Trebuchet MS', Arial, sans-serif;
+  background-color: #ffffff;
+  border: 2px solid var(--sticker-ink);
+  border-radius: 12px;
+  min-height: 310px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.sticker-sheet-main {
+  flex: 1;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+
+.sticker-party {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 3px;
+
+  &--from {
+    border-bottom: 1.5px solid var(--sticker-ink);
+  }
+}
+
+.sticker-party-tag {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 12px;
+  border-radius: 5px;
+  background-color: var(--sticker-ink);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.sticker-company-name {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--sticker-ink);
+  line-height: 1.25;
+}
+
+.sticker-company-line,
+.sticker-company-contact {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--sticker-ink);
+  word-break: break-word;
+}
+
+.sticker-company-contact {
+  margin-top: 3px;
+  font-weight: 700;
+}
+
+.sticker-sheet-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40%;
+  min-height: 88px;
+  border-top: 2px solid var(--sticker-ink);
+  background-color: #ffffff;
+}
+
+.sticker-courier-section {
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.sticker-courier-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 18px 3px 11px;
+  background-color: var(--sticker-ink);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 4px 0 0 4px;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%);
+}
+
+.sticker-courier-value {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-style: italic;
+  color: var(--sticker-ink);
+  letter-spacing: 0.03em;
+  text-align: center;
+  word-break: break-word;
+}
+
+.sticker-box-section {
+  display: flex;
+  flex-direction: column;
+  border-left: 2px solid var(--sticker-ink);
+  background-color: #ffffff;
+}
+
+.sticker-box-label {
+  width: 100%;
+  text-align: center;
+  padding: 5px 8px;
+  background-color: var(--sticker-ink);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.sticker-box-count-box {
+  flex: 1;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f4f6fb;
+}
+
+.sticker-box-count {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+  color: var(--sticker-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.sticker-box-current {
+  font-size: 2.35rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.sticker-box-total {
+  font-size: 1.35rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+@media screen and (max-width: 720px) {
+  .sticker-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sticker-sheet-item {
+    min-height: auto;
+  }
+
+  .sticker-sheet-main {
+    grid-template-rows: auto auto;
+  }
+}
+
+@media screen and (max-width: 420px) {
+  .sticker-sheet-footer {
+    grid-template-columns: 1fr;
+  }
+
+  .sticker-box-section {
+    border-left: none;
+    border-top: 2px solid var(--sticker-ink);
+  }
+}
+
+@media print {
+  .sticker-print-only {
+    display: block;
+    padding: 8mm 10mm;
+  }
+
+  .sticker-pages {
+    display: block;
+  }
+
+  .sticker-page:not(:last-child) {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .sticker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 6mm;
+  }
+
+  .sticker-sheet-item {
+    min-height: 124mm;
+    height: 124mm;
+    border: 2px solid var(--sticker-ink);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+
+  .sticker-sheet-main {
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .sticker-party {
+    padding: 4mm 4.5mm;
+    gap: 1.5mm;
+  }
+
+  .sticker-party-tag {
+    padding: 2px 10px;
+    font-size: 8.5pt;
+    margin-bottom: 1mm;
+  }
+
+  .sticker-company-name {
+    font-size: 11.5pt;
+    line-height: 1.25;
+  }
+
+  .sticker-company-line,
+  .sticker-company-contact {
+    font-size: 9.2pt;
+    line-height: 1.3;
+  }
+
+  .sticker-sheet-footer {
+    grid-template-columns: minmax(0, 1fr) 40%;
+    min-height: 30mm;
+    border-top: 2px solid var(--sticker-ink);
+  }
+
+  .sticker-courier-section {
+    padding: 3mm 4mm;
+    gap: 2mm;
+  }
+
+  .sticker-courier-tag {
+    padding: 2px 14px 2px 9px;
+    font-size: 8.5pt;
+  }
+
+  .sticker-courier-value {
+    font-size: 12pt;
+  }
+
+  .sticker-box-section {
+    border-left: 2px solid var(--sticker-ink);
+    border-top: none;
+  }
+
+  .sticker-box-label {
+    padding: 2mm 2mm;
+    font-size: 8.5pt;
+    letter-spacing: 0.08em;
+  }
+
+  .sticker-box-count-box {
+    padding: 2.5mm 2mm;
+    background-color: #f4f6fb;
+  }
+
+  .sticker-box-current {
+    font-size: 24pt;
+  }
+
+  .sticker-box-total {
+    font-size: 14pt;
+  }
+}

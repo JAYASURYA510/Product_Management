@@ -223,12 +223,6 @@ export class StockReport implements OnInit, OnDestroy {
   protected readonly activeFilterSummary = computed(() => {
     const raw = this.filterForm.getRawValue();
     const parts: string[] = [];
-    if (raw.fromDate) {
-      parts.push(`From: ${raw.fromDate}`);
-    }
-    if (raw.toDate) {
-      parts.push(`To: ${raw.toDate}`);
-    }
     if (raw.stockType && raw.stockType !== 'ALL') {
       parts.push(`Type: ${raw.stockType}`);
     }
@@ -250,7 +244,7 @@ export class StockReport implements OnInit, OnDestroy {
         parts.push(`Distributor: ${dist.distributorName}`);
       }
     }
-    return parts.join(' | ') || 'All Records';
+    return parts.join(' | ');
   });
 
   ngOnInit(): void {
