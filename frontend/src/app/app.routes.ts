@@ -199,18 +199,6 @@ export const routes: Routes = [
     title: 'ThiranLabs',
   },
   {
-    path: 'sticker-genaration',
-    component: StickerGenaration,
-    canActivate: [authGuard],
-    title: 'ThiranLabs',
-  },
-  {
-    path: 'sticker-genaration/list',
-    component: StickerGenerationList,
-    canActivate: [authGuard],
-    title: 'ThiranLabs',
-  },
-  {
     path: '**',
     redirectTo: 'login',
   },
