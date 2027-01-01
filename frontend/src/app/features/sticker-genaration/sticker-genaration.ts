@@ -11,7 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { Subject, catchError, finalize, map, of, switchMap, takeUntil } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
@@ -23,7 +23,7 @@ import {
 
 @Component({
   selector: 'app-sticker-genaration',
-  imports: [NgTemplateOutlet, ReactiveFormsModule, NgSelectComponent],
+  imports: [NgTemplateOutlet, ReactiveFormsModule, RouterLink, NgSelectComponent],
   templateUrl: './sticker-genaration.html',
   styleUrl: './sticker-genaration.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,8 +48,11 @@ export class StickerGenaration implements OnInit, OnDestroy {
   protected readonly courierServiceName = signal<string>('');
 
   protected readonly isLoading = signal(false);
+  protected readonly isSaving = signal(false);
+  protected readonly savingAction = signal<'save' | 'print' | null>(null);
   protected readonly loadError = signal<string | null>(null);
   protected readonly formError = signal<string | null>(null);
+  protected readonly saveSuccess = signal<string | null>(null);
 
   protected readonly stickerForm = this.fb.group({
     fromDistributorId: [null as string | null, [Validators.required]],
@@ -263,14 +266,81 @@ export class StickerGenaration implements OnInit, OnDestroy {
       );
   }
 
+  protected onSaveStickers(): void {
+    this.submitStickerGeneration(false);
+  }
+
   protected onPrintStickers(): void {
+    this.submitStickerGeneration(true);
+  }
+
+  private submitStickerGeneration(shouldPrint: boolean): void {
+    if (this.isSaving()) {
+      return;
+    }
+
     this.formError.set(null);
+    this.saveSuccess.set(null);
 
     if (this.stickerForm.invalid || !this.canPrint()) {
       this.stickerForm.markAllAsTouched();
       return;
     }
 
+    const tenantIdValue = this.tenantId();
+    if (!tenantIdValue) {
+      this.formError.set('Tenant ID not found. Please log in again.');
+      return;
+    }
+
+    const payload = this.buildStickerRequest();
+    if (!payload) {
+      this.formError.set('Unable to prepare sticker generation request.');
+      return;
+    }
+
+    this.isSaving.set(true);
+    this.savingAction.set(shouldPrint ? 'print' : 'save');
+
+    this.apiService
+      .create(`StickerGeneration/${tenantIdValue}/SaveStickerGeneration`, payload)
+      .pipe(
+        finalize(() => {
+          this.isSaving.set(false);
+          this.savingAction.set(null);
+        }),
+        takeUntil(this.destroy$),
+      )
+      .subscribe({
+        next: (response: unknown) => {
+          if (this.isFailureResponse(response)) {
+            this.formError.set(
+              this.readResponseMessage(response) || 'Unable to save sticker generation record.',
+            );
+            return;
+          }
+
+          this.saveSuccess.set(
+            this.readResponseMessage(response) || 'Stickers generated successfully.',
+          );
+
+          if (shouldPrint) {
+            this.triggerPrint();
+          }
+        },
+        error: (err: unknown) => {
+          if (err instanceof HttpErrorResponse && err.status === 401) {
+            void this.router.navigate(['/login']);
+            return;
+          }
+          this.formError.set(
+            this.extractErrorMessage(err, 'Unable to save sticker generation record.'),
+          );
+        },
+      });
+  }
+
+  private triggerPrint(): void {
     this.cdr.detectChanges();
 
     if (typeof window !== 'undefined' && typeof window.print === 'function') {
@@ -297,6 +367,7 @@ export class StickerGenaration implements OnInit, OnDestroy {
 
   protected resetForm(): void {
     this.formError.set(null);
+    this.saveSuccess.set(null);
     const today = this.todayDateInput();
     this.stickerForm.reset({
       fromDistributorId: null,
@@ -322,12 +393,14 @@ export class StickerGenaration implements OnInit, OnDestroy {
     if (!fromId || !toId) {
       return null;
     }
+    const courier = String(raw.courierServiceName ?? '').trim();
     return {
       fromDistributorId: fromId,
       toDistributorId: toId,
       stickerCount: Math.max(1, Math.floor(Number(raw.stickerCount ?? 1))),
       generationDate: raw.generationDate ? new Date(raw.generationDate).toISOString() : null,
       createdBy: this.getCurrentUserId() ?? 0,
+      courierServiceName: courier.length > 0 ? courier : null,
     };
   }
 

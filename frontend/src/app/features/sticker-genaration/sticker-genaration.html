@@ -8,12 +8,19 @@
         </p>
       </div>
 
-      @if (!loadError() && !isLoading()) {
       <div class="sticker-header-actions">
-        <button type="button" class="btn btn-secondary" (click)="resetForm()">
+        <a class="btn btn-outline-secondary sticker-list-btn" routerLink="/sticker-generation/list">
+          Sticker List
+        </a>
+        @if (!loadError() && !isLoading()) {
+        <button type="button" class="btn btn-secondary" [disabled]="isSaving()" (click)="resetForm()">
           Reset
         </button>
-        <button type="button" class="btn btn-primary sticker-print-btn" [disabled]="!canPrint()"
+        <button type="button" class="btn btn-outline-primary sticker-save-btn" [disabled]="!canPrint() || isSaving()"
+          (click)="onSaveStickers()">
+          <span>{{ savingAction() === 'save' ? 'Saving...' : 'Save' }}</span>
+        </button>
+        <button type="button" class="btn btn-primary sticker-print-btn" [disabled]="!canPrint() || isSaving()"
           (click)="onPrintStickers()">
           <svg class="sticker-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -21,10 +28,10 @@
             <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
             <rect x="6" y="14" width="12" height="8" />
           </svg>
-          <span>Print Stickers</span>
+          <span>{{ savingAction() === 'print' ? 'Saving...' : 'Print Stickers' }}</span>
         </button>
+        }
       </div>
-      }
     </header>
 
     @if (loadError(); as err) {
@@ -44,6 +51,15 @@
     <form class="pm-modal-form sticker-form" [formGroup]="stickerForm" (ngSubmit)="onPrintStickers()" novalidate>
       @if (formError(); as err) {
       <p class="pm-modal-banner" role="alert">{{ err }}</p>
+      }
+      @if (saveSuccess(); as msg) {
+      <div class="pm-action-notice" role="status" aria-live="polite">
+        <span>{{ msg }}</span>
+        <button type="button" class="pm-notice-close-btn" aria-label="Dismiss message"
+          (click)="saveSuccess.set(null)">
+          &times;
+        </button>
+      </div>
       }
 
       <div class="pm-form-grid-3">

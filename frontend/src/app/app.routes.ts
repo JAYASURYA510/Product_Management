@@ -9,6 +9,7 @@ import { Login } from './features/login/login';
 import { PageAccess } from './features/page-access/page-access';
 import { ProductManagement } from './features/product-management/product-management';
 import { StickerGenaration } from './features/sticker-genaration/sticker-genaration';
+import { StickerGenerationList } from './features/sticker-genaration/sticker-generation-list';
 import { StockReport } from './features/stock-report/stock-report';
 import { AddUser } from './features/users/add-user';
 import { UserList } from './features/users/user-list';
@@ -192,8 +193,20 @@ export const routes: Routes = [
     title: 'ThiranLabs',
   },
   {
+    path: 'sticker-generation/list',
+    component: StickerGenerationList,
+    canActivate: [authGuard],
+    title: 'ThiranLabs',
+  },
+  {
     path: 'sticker-genaration',
     component: StickerGenaration,
+    canActivate: [authGuard],
+    title: 'ThiranLabs',
+  },
+  {
+    path: 'sticker-genaration/list',
+    component: StickerGenerationList,
     canActivate: [authGuard],
     title: 'ThiranLabs',
   },

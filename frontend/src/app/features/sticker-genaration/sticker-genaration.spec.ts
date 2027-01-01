@@ -183,8 +183,120 @@ describe('StickerGenaration', () => {
     const headerPrintBtn = compiled.querySelector('.sticker-header-actions .sticker-print-btn') as HTMLButtonElement | null;
     expect(headerPrintBtn).toBeTruthy();
     headerPrintBtn?.click();
+
+    const saveReq = httpTesting.expectOne(
+      `http://localhost:5050/api/StickerGeneration/${tenantId}/SaveStickerGeneration`,
+    );
+    expect(saveReq.request.method).toBe('POST');
+    expect(saveReq.request.body).toEqual(
+      expect.objectContaining({
+        fromDistributorId: fromId,
+        toDistributorId: toId,
+        stickerCount: 7,
+        createdBy: 7,
+        courierServiceName: 'DTDC',
+      }),
+    );
+    expect(saveReq.request.body.generationDate).toBeTruthy();
+    expect(printSpy).not.toHaveBeenCalled();
+
+    saveReq.flush({
+      success: true,
+      message: 'Stickers generated successfully.',
+      data: {
+        stickerGenerationId: 'cccccccc-3333-3333-3333-333333333333',
+      },
+    });
+    fixture.detectChanges();
+
     expect(printSpy).toHaveBeenCalledTimes(1);
     expect(document.title).toMatch(/^Sticker-generation-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$/);
+    expect(compiled.textContent).toContain('Stickers generated successfully.');
+
+    printSpy.mockRestore();
+  });
+
+  it('should post on Save without printing and show error without printing on API failure', () => {
+    const printSpy = vi.spyOn(window, 'print').mockImplementation(() => { });
+    const fixture = TestBed.createComponent(StickerGenaration);
+    const component = fixture.componentInstance as any;
+    fixture.detectChanges();
+
+    httpTesting
+      .expectOne(`http://localhost:5050/api/Distributor/${tenantId}/GetActiveDistributors`)
+      .flush({
+        success: true,
+        data: [
+          {
+            distributorId: fromId,
+            distributorName: 'Alpha Logistics Pvt Ltd',
+            mobileNumber: '9876543210',
+            distributorType: 'SUPPLIER',
+            isActive: true,
+          },
+          {
+            distributorId: toId,
+            distributorName: 'Beta Retail Hub',
+            mobileNumber: '9123456780',
+            distributorType: 'CUSTOMER',
+            isActive: true,
+          },
+        ],
+      });
+
+    component.stickerForm.patchValue({
+      fromDistributorId: fromId,
+      toDistributorId: toId,
+      stickerCount: 3,
+      courierServiceName: 'Blue Dart',
+    });
+
+    httpTesting
+      .expectOne(`http://localhost:5050/api/Distributor/${tenantId}/GetDistributorById/${fromId}`)
+      .flush({ success: true, data: { distributorId: fromId, distributorName: 'Alpha Logistics Pvt Ltd', isActive: true } });
+    httpTesting
+      .expectOne(`http://localhost:5050/api/Distributor/${tenantId}/GetDistributorById/${toId}`)
+      .flush({ success: true, data: { distributorId: toId, distributorName: 'Beta Retail Hub', isActive: true } });
+
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const saveBtn = compiled.querySelector('.sticker-header-actions .sticker-save-btn') as HTMLButtonElement | null;
+    expect(saveBtn).toBeTruthy();
+    saveBtn?.click();
+
+    const saveReq = httpTesting.expectOne(
+      `http://localhost:5050/api/StickerGeneration/${tenantId}/SaveStickerGeneration`,
+    );
+    expect(saveReq.request.method).toBe('POST');
+    expect(saveReq.request.body).toEqual(
+      expect.objectContaining({
+        fromDistributorId: fromId,
+        toDistributorId: toId,
+        stickerCount: 3,
+        createdBy: 7,
+        courierServiceName: 'Blue Dart',
+      }),
+    );
+    saveReq.flush({ success: true, message: 'Stickers generated successfully.' });
+    fixture.detectChanges();
+
+    expect(printSpy).not.toHaveBeenCalled();
+    expect(compiled.textContent).toContain('Stickers generated successfully.');
+
+    const printBtn = compiled.querySelector('.sticker-header-actions .sticker-print-btn') as HTMLButtonElement | null;
+    printBtn?.click();
+
+    httpTesting
+      .expectOne(`http://localhost:5050/api/StickerGeneration/${tenantId}/SaveStickerGeneration`)
+      .flush(
+        { success: false, message: 'Invalid, inactive, or unauthorized distributor selection.' },
+        { status: 400, statusText: 'Bad Request' },
+      );
+    fixture.detectChanges();
+
+    expect(printSpy).not.toHaveBeenCalled();
+    expect(compiled.textContent).toContain('Invalid, inactive, or unauthorized distributor selection.');
 
     printSpy.mockRestore();
   });

@@ -18,6 +18,7 @@ export interface StickerGenerationRequest {
   stickerCount: number;
   generationDate: string | null;
   createdBy: number;
+  courierServiceName: string | null;
 }
 
 export interface StickerGenerationResponse {
@@ -30,4 +31,5 @@ export interface StickerGenerationResponse {
   generationDate: string;
   isActive: boolean;
   createdDate: string | null;
+  courierServiceName: string | null;
 }
